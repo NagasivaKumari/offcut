@@ -1,0 +1,38 @@
+{
+  "started_utc": "2026-12-03T11:25:26.297Z",
+  "base": "http://localhost:3000",
+  "steps": [
+    {
+      "name": "inventory",
+      "count": "1 scrap"
+    },
+    {
+      "name": "prompt-built",
+      "characters": 2379,
+      "mentions_inventory": true
+    },
+    {
+      "name": "checked",
+      "verified": "1",
+      "rejected": "0",
+      "shows_joints_verified": true
+    },
+    {
+      "name": "reverified",
+      "status": "verified",
+      "stage": "joints_verified",
+      "design_id": "imported:fd158696a7b37f62",
+      "matches": true
+    },
+    {
+      "name": "downloaded",
+      "file": "submission\\evidence\\downloaded-cutting-sheet.svg",
+      "bytes": 2489,
+      "identical_to_prototype_sheet": true,
+      "has_viewBox": true,
+      "suggested_name": "offcut_proposal_sheet_1.svg"
+    }
+  ],
+  "console_errors": [],
+  "finished_utc": "2026-12-03T11:25:30.426Z"
+}

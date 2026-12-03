@@ -1,0 +1,575 @@
+{
+ "design_id": "phone-stand",
+ "verdict": "compatible",
+ "summary": "Cardboard phone stand fits the selected material.",
+ "findings": [
+  {
+   "code": "THICKNESS_OK",
+   "severity": "info",
+   "message": "Shoebox lid: thickness 4 mm matches the 4 mm design thickness.",
+   "material_id": "SCR-AAAAAA",
+   "part_id": null
+  },
+  {
+   "code": "CATEGORY_NOTE",
+   "severity": "info",
+   "message": "Shoebox lid: cardboard thickness varies across a sheet and compresses at joints. Measure it in several places; the slot fit is unverified.",
+   "material_id": "SCR-AAAAAA",
+   "part_id": null
+  },
+  {
+   "code": "FITS",
+   "severity": "info",
+   "message": "All 4 parts were placed on 1 sheet(s) and the independent validator confirmed containment, no overlap and 3 mm clearance.",
+   "material_id": null,
+   "part_id": null
+  }
+ ],
+ "usable_material_ids": [
+  "SCR-AAAAAA"
+ ],
+ "excluded_material_ids": [],
+ "placement": {
+  "success": true,
+  "status": "complete",
+  "design_id": "phone-stand",
+  "method": "Shape-aware bottom-left heuristic: real part outlines, rotations 0/90/180/270 degrees, configurable clearance. Not an optimal nesting.",
+  "disclaimer": "A valid layout means the outlines do not overlap and respect the stated margins. It does not establish physical stability or that the material suits the design.",
+  "clearance_mm": 3.0,
+  "edge_margin_mm": 5.0,
+  "sheets": [
+   {
+    "index": 0,
+    "material_id": "SCR-AAAAAA",
+    "material_name": "Shoebox lid",
+    "copy_number": 1,
+    "width_mm": 300.0,
+    "height_mm": 200.0,
+    "thickness_mm": 4.0,
+    "outline": null,
+    "damaged": [],
+    "flute_dir": null,
+    "offcuts": [
+     {
+      "x_mm": 130.0,
+      "y_mm": 32.0,
+      "length_mm": 170.0,
+      "width_mm": 168.0
+     },
+     {
+      "x_mm": 0.0,
+      "y_mm": 108.0,
+      "length_mm": 130.0,
+      "width_mm": 92.0
+     }
+    ],
+    "parts_placed": 4,
+    "part_area_mm2": 14391.4,
+    "utilization": 0.23986,
+    "unused_regions": [
+     {
+      "exterior": [
+       [
+        5.0,
+        195.0
+       ],
+       [
+        295.0,
+        195.0
+       ],
+       [
+        295.0,
+        5.0
+       ],
+       [
+        275.0002,
+        5.0
+       ],
+       [
+        275.0002,
+        17.0
+       ],
+       [
+        270.8002,
+        17.0
+       ],
+       [
+        270.8002,
+        29.0
+       ],
+       [
+        208.2002,
+        29.0
+       ],
+       [
+        208.2002,
+        17.0
+       ],
+       [
+        204.0002,
+        17.0
+       ],
+       [
+        204.0002,
+        5.0
+       ],
+       [
+        201.0001,
+        5.0
+       ],
+       [
+        201.0001,
+        17.0
+       ],
+       [
+        196.8001,
+        17.0
+       ],
+       [
+        196.8001,
+        29.0
+       ],
+       [
+        134.2001,
+        29.0
+       ],
+       [
+        134.2001,
+        17.0
+       ],
+       [
+        130.0001,
+        17.0
+       ],
+       [
+        130.0001,
+        5.0
+       ],
+       [
+        127.0,
+        5.0
+       ],
+       [
+        127.0,
+        52.9
+       ],
+       [
+        115.0,
+        52.9
+       ],
+       [
+        115.0,
+        57.1
+       ],
+       [
+        127.0,
+        57.1
+       ],
+       [
+        127.0,
+        105.0
+       ],
+       [
+        89.1,
+        105.0
+       ],
+       [
+        89.1,
+        93.0
+       ],
+       [
+        84.9,
+        93.0
+       ],
+       [
+        84.9,
+        105.0
+       ],
+       [
+        47.0,
+        105.0
+       ],
+       [
+        47.0,
+        95.0
+       ],
+       [
+        51.66,
+        95.0
+       ],
+       [
+        93.6,
+        5.0
+       ],
+       [
+        85.0,
+        5.0
+       ],
+       [
+        85.0,
+        15.0
+       ],
+       [
+        80.34,
+        15.0
+       ],
+       [
+        38.4,
+        105.0
+       ],
+       [
+        5.0,
+        105.0
+       ],
+       [
+        5.0,
+        195.0
+       ]
+      ],
+      "holes": []
+     },
+     {
+      "exterior": [
+       [
+        5.0,
+        57.1
+       ],
+       [
+        17.0,
+        57.1
+       ],
+       [
+        17.0,
+        52.9
+       ],
+       [
+        5.0,
+        52.9
+       ],
+       [
+        5.0,
+        57.1
+       ]
+      ],
+      "holes": []
+     },
+     {
+      "exterior": [
+       [
+        42.9,
+        5.0
+       ],
+       [
+        42.9,
+        17.0
+       ],
+       [
+        47.1,
+        17.0
+       ],
+       [
+        47.1,
+        5.0
+       ],
+       [
+        42.9,
+        5.0
+       ]
+      ],
+      "holes": []
+     }
+    ]
+   }
+  ],
+  "placed": [
+   {
+    "instance_id": "S1",
+    "part_id": "S1",
+    "label": "Side panel S1",
+    "sheet_index": 0,
+    "rotation_deg": 0,
+    "x_mm": 5.0,
+    "y_mm": 5.0,
+    "width_mm": 80.0,
+    "height_mm": 100.0,
+    "outline": [
+     [
+      5.0,
+      5.0
+     ],
+     [
+      85.0,
+      5.0
+     ],
+     [
+      85.0,
+      15.0
+     ],
+     [
+      80.34,
+      15.0
+     ],
+     [
+      38.4,
+      105.0
+     ],
+     [
+      5.0,
+      105.0
+     ]
+    ],
+    "cutouts": [
+     [
+      [
+       42.9,
+       5.0
+      ],
+      [
+       47.1,
+       5.0
+      ],
+      [
+       47.1,
+       17.0
+      ],
+      [
+       42.9,
+       17.0
+      ]
+     ],
+     [
+      [
+       5.0,
+       52.9
+      ],
+      [
+       17.0,
+       52.9
+      ],
+      [
+       17.0,
+       57.1
+      ],
+      [
+       5.0,
+       57.1
+      ]
+     ]
+    ]
+   },
+   {
+    "instance_id": "S2",
+    "part_id": "S2",
+    "label": "Side panel S2",
+    "sheet_index": 0,
+    "rotation_deg": 180,
+    "x_mm": 47.0,
+    "y_mm": 5.0,
+    "width_mm": 80.0,
+    "height_mm": 100.0,
+    "outline": [
+     [
+      127.0,
+      105.0
+     ],
+     [
+      47.0,
+      105.0
+     ],
+     [
+      47.0,
+      95.0
+     ],
+     [
+      51.66,
+      95.0
+     ],
+     [
+      93.6,
+      5.0
+     ],
+     [
+      127.0,
+      5.0
+     ]
+    ],
+    "cutouts": [
+     [
+      [
+       89.1,
+       105.0
+      ],
+      [
+       84.9,
+       105.0
+      ],
+      [
+       84.9,
+       93.0
+      ],
+      [
+       89.1,
+       93.0
+      ]
+     ],
+     [
+      [
+       127.0,
+       57.1
+      ],
+      [
+       115.0,
+       57.1
+      ],
+      [
+       115.0,
+       52.9
+      ],
+      [
+       127.0,
+       52.9
+      ]
+     ]
+    ]
+   },
+   {
+    "instance_id": "B1",
+    "part_id": "B1",
+    "label": "Base rail B1",
+    "sheet_index": 0,
+    "rotation_deg": 0,
+    "x_mm": 130.0001,
+    "y_mm": 5.0,
+    "width_mm": 71.0,
+    "height_mm": 24.0,
+    "outline": [
+     [
+      130.0001,
+      5.0
+     ],
+     [
+      201.0001,
+      5.0
+     ],
+     [
+      201.0001,
+      17.0
+     ],
+     [
+      196.8001,
+      17.0
+     ],
+     [
+      196.8001,
+      29.0
+     ],
+     [
+      134.2001,
+      29.0
+     ],
+     [
+      134.2001,
+      17.0
+     ],
+     [
+      130.0001,
+      17.0
+     ]
+    ],
+    "cutouts": []
+   },
+   {
+    "instance_id": "K1",
+    "part_id": "K1",
+    "label": "Back rail K1",
+    "sheet_index": 0,
+    "rotation_deg": 0,
+    "x_mm": 204.0002,
+    "y_mm": 5.0,
+    "width_mm": 71.0,
+    "height_mm": 24.0,
+    "outline": [
+     [
+      204.0002,
+      5.0
+     ],
+     [
+      275.0002,
+      5.0
+     ],
+     [
+      275.0002,
+      17.0
+     ],
+     [
+      270.8002,
+      17.0
+     ],
+     [
+      270.8002,
+      29.0
+     ],
+     [
+      208.2002,
+      29.0
+     ],
+     [
+      208.2002,
+      17.0
+     ],
+     [
+      204.0002,
+      17.0
+     ]
+    ],
+    "cutouts": []
+   }
+  ],
+  "unplaced": [],
+  "validation": {
+   "passed": true,
+   "checks": [
+    {
+     "id": "SHAPE_MATCH",
+     "label": "Outlines match the true part geometry",
+     "passed": true,
+     "detail": "4 placed outline(s) equal the real part at the stated rotation."
+    },
+    {
+     "id": "SHEET_INDEX",
+     "label": "Sheet references are valid",
+     "passed": true,
+     "detail": "All parts reference an existing sheet."
+    },
+    {
+     "id": "CONTAINMENT",
+     "label": "Parts inside the sheet with 5 mm edge margin",
+     "passed": true,
+     "detail": "Every part lies inside its sheet's usable area."
+    },
+    {
+     "id": "NO_OVERLAP",
+     "label": "No parts overlap",
+     "passed": true,
+     "detail": "No two parts on the same sheet share area."
+    },
+    {
+     "id": "CLEARANCE",
+     "label": "At least 3 mm between parts",
+     "passed": true,
+     "detail": "Minimum distance between parts meets the clearance."
+    },
+    {
+     "id": "COMPLETENESS",
+     "label": "Every required part is accounted for",
+     "passed": true,
+     "detail": "Each part is placed exactly once or listed as unplaced."
+    }
+   ],
+   "violations": [],
+   "all_parts_placed": true,
+   "scope": "The checks cover the parts that were placed. 'passed' can be true while parts are unplaced; 'all_parts_placed' and the placement 'status' say whether the design is complete."
+  },
+  "message": "All 4 parts placed on 1 sheet(s). Independent validation passed."
+ }
+}

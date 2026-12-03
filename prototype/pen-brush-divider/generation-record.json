@@ -1,0 +1,58 @@
+{
+  "generated_utc": "2026-12-03T11:21:16Z",
+  "design_id": "imported:fd158696a7b37f62",
+  "stage": "joints_verified",
+  "stage_label": "Joints verified (each joint on its own)",
+  "stage_meaning": "In addition to every earlier check, each declared joint was checked on its own and passed: the pieces engage, seat and can be inserted along the declared direction, pairwise and with every other piece in place. No assembly order was searched, and strength and stability are not assessed.",
+  "checks_run": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9"
+  ],
+  "checks_not_run": [],
+  "not_checked": [
+    "assembly_sequence (not_checked): No assembly order was searched. Each joint was checked for insertion last along its declared direction.",
+    "structural (not_assessed): Strength, stability and whether the object or its joints hold are not assessed.",
+    "support of f1 (illustrative 40 mm pen bundle box) (not_checked): declared support: none"
+  ],
+  "stock_class_id": "sc-b130f378fa26",
+  "inventory_revision": "inv-95f34e920044",
+  "slot_clearance_total_mm": 0.2,
+  "slot_clearance_basis": "process_default",
+  "proposal": {
+    "file": "proposal.json",
+    "sha256": "7f18b7c34920e1f1dec6f4ab6783016a14a784cde8137bca11e3a29c4cf56b76",
+    "source": "imported",
+    "schema": "flat-sheet/2",
+    "stock_group_rebound": false,
+    "bound_file": null,
+    "bound_sha256": null,
+    "authorship": "Written during development with the Kiro coding assistant. Not produced by Offcut's engine, and no AI service was called."
+  },
+  "inventory": {
+    "file": "inventory.json",
+    "sha256": "ad2a27f4307e825a0196eb7ec68d462dbd7ce25ba70092da81674b28b567397f"
+  },
+  "settings": {
+    "clearance_mm": 3,
+    "edge_margin_mm": 5,
+    "rotations": [
+      0,
+      90,
+      180,
+      270
+    ]
+  },
+  "cutting_sheet": {
+    "file": "cutting-sheet.svg",
+    "sha256": "b06671bd81b730790f4630fe33a64b1337dcdf5dc96ddda09bf267ad076e0c46",
+    "generated_by": "Offcut engine, POST /api/v2/sheet.svg (validated layout only)"
+  },
+  "physical_status": "NOT BUILT. See physical-test-log.md."
+}

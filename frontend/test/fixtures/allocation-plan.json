@@ -1,0 +1,1960 @@
+{
+ "request": {
+  "materials": [
+   {
+    "id": "SCR-DEMO01#1",
+    "name": "Moving-box corrugated",
+    "category": "corrugated_cardboard",
+    "length_mm": 420,
+    "width_mm": 297,
+    "thickness_mm": 4.0,
+    "quantity": 1,
+    "damaged_mm": [
+     [
+      [
+       300,
+       200
+      ],
+      [
+       340,
+       200
+      ],
+      [
+       340,
+       240
+      ],
+      [
+       300,
+       240
+      ]
+     ]
+    ],
+    "flute_dir": "length"
+   }
+  ],
+  "proposals": [
+   {
+    "schema": "flat-sheet/2",
+    "name": "Pen and brush cross divider",
+    "purpose": "A small cross divider that splits a pot or box into four compartments.",
+    "use_context": "Desk pot or drawer",
+    "function": {
+     "action": "separate",
+     "objects": [
+      "pens",
+      "brushes"
+     ]
+    },
+    "rationale": "Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+    "stock_group": "sc-b130f378fa26",
+    "material_family_hint": "corrugated_cardboard",
+    "parts": [
+     {
+      "id": "PANEL_A",
+      "label": "Panel A (slot opens on its lower edge)",
+      "quantity": 1,
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        120,
+        50
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_min",
+        "at_mm": 60.0,
+        "depth_mm": 25.0
+       }
+      ]
+     },
+     {
+      "id": "PANEL_B",
+      "label": "Panel B (slot opens on its upper edge)",
+      "quantity": 1,
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        120,
+        50
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_max",
+        "at_mm": 60.0,
+        "depth_mm": 25.0
+       }
+      ]
+     }
+    ],
+    "assembly": [
+     {
+      "instance": "PANEL_A",
+      "u_axis": "x",
+      "v_axis": "y",
+      "n_axis": "z",
+      "n_offset_mm": 58.0
+     },
+     {
+      "instance": "PANEL_B",
+      "u_axis": "z",
+      "v_axis": "y",
+      "n_axis": "x",
+      "n_offset_mm": 58.0
+     }
+    ],
+    "joints": [
+     {
+      "id": "j1",
+      "type": "cross_lap",
+      "a": "PANEL_A/s1",
+      "b": "PANEL_B/s1",
+      "seat": "mutual_bottoms",
+      "insert": "-y"
+     }
+    ],
+    "functional_checks": [
+     {
+      "id": "f1",
+      "kind": "object_fits",
+      "object": "illustrative 40 mm pen bundle box",
+      "box_mm": [
+       40,
+       40,
+       40
+      ],
+      "at_mm": [
+       9,
+       0,
+       9
+      ],
+      "up_axis": "+y",
+      "support": "none",
+      "clearance_mm": 0.2
+     }
+    ],
+    "assembly_steps": [
+     "Cut both strips and all slots.",
+     "Hold Panel B upright with its slot opening upward.",
+     "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+    ],
+    "assumptions": [
+     "The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+    ]
+   },
+   {
+    "schema": "flat-sheet/2",
+    "name": "Cardboard phone stand",
+    "purpose": "Four-part flat-pack stand: two side panels and two half-lap rails. Regression fixture for the compiler: this is the built-in phone stand written as an ordinary flat-sheet/2 proposal.",
+    "use_context": "Desk",
+    "function": {
+     "action": "hold",
+     "objects": [
+      "phone"
+     ]
+    },
+    "stock_group": "sc-b130f378fa26",
+    "material_family_hint": "corrugated_cardboard",
+    "parts": [
+     {
+      "id": "S1",
+      "label": "Side panel S1",
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        80,
+        0
+       ],
+       [
+        80,
+        10
+       ],
+       [
+        75.34,
+        10
+       ],
+       [
+        33.4,
+        100
+       ],
+       [
+        0,
+        100
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_min",
+        "at_mm": 40,
+        "depth_mm": 12
+       },
+       {
+        "id": "s2",
+        "edge": "u_min",
+        "at_mm": 50,
+        "depth_mm": 12
+       }
+      ]
+     },
+     {
+      "id": "S2",
+      "label": "Side panel S2",
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        80,
+        0
+       ],
+       [
+        80,
+        10
+       ],
+       [
+        75.34,
+        10
+       ],
+       [
+        33.4,
+        100
+       ],
+       [
+        0,
+        100
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_min",
+        "at_mm": 40,
+        "depth_mm": 12
+       },
+       {
+        "id": "s2",
+        "edge": "u_min",
+        "at_mm": 50,
+        "depth_mm": 12
+       }
+      ]
+     },
+     {
+      "id": "B1",
+      "label": "Base rail B1",
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        71,
+        0
+       ],
+       [
+        71,
+        12
+       ],
+       [
+        66.8,
+        12
+       ],
+       [
+        66.8,
+        24
+       ],
+       [
+        4.2,
+        24
+       ],
+       [
+        4.2,
+        12
+       ],
+       [
+        0,
+        12
+       ]
+      ]
+     },
+     {
+      "id": "K1",
+      "label": "Back rail K1",
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        71,
+        0
+       ],
+       [
+        71,
+        12
+       ],
+       [
+        66.8,
+        12
+       ],
+       [
+        66.8,
+        24
+       ],
+       [
+        4.2,
+        24
+       ],
+       [
+        4.2,
+        12
+       ],
+       [
+        0,
+        12
+       ]
+      ]
+     }
+    ],
+    "assembly": [
+     {
+      "instance": "S1",
+      "u_axis": "x",
+      "v_axis": "y",
+      "n_axis": "z",
+      "n_offset_mm": 0
+     },
+     {
+      "instance": "S2",
+      "u_axis": "x",
+      "v_axis": "y",
+      "n_axis": "z",
+      "n_offset_mm": 67
+     },
+     {
+      "instance": "B1",
+      "u_axis": "z",
+      "v_axis": "y",
+      "n_axis": "x",
+      "n_offset_mm": 38
+     },
+     {
+      "instance": "K1",
+      "u_axis": "z",
+      "v_axis": "x",
+      "n_axis": "y",
+      "n_offset_mm": 48
+     }
+    ],
+    "assumptions": [
+     "Written from fabrication/parts.py coordinates for the compiler regression test."
+    ]
+   }
+  ],
+  "settings": {
+   "clearance_mm": 3.0,
+   "edge_margin_mm": 5.0,
+   "rotations": [
+    0,
+    90,
+    180,
+    270
+   ]
+  },
+  "search": "all_orders",
+  "max_seconds": 30
+ },
+ "response": {
+  "method": "Sequential placement with the shape-aware placer. With 2 to 4 products the orders are evaluated (all of them unless the time limit stops the search; the response says how many) and the best by (products allocated, eligible remnant area) is chosen. This is the best among the evaluated orders, not a proven optimum.",
+  "not_claimed": [
+   "Global optimality of the material use.",
+   "That the planned cutting order is physically possible for a piece that is cut more than once.",
+   "That remnant dimensions are measured: they are derived from the cut layout.",
+   "Strength, stability or durability of any product."
+  ],
+  "settings": {
+   "clearance_mm": 3.0,
+   "edge_margin_mm": 5.0,
+   "rotations": [
+    0,
+    90,
+    180,
+    270
+   ]
+  },
+  "products": [
+   {
+    "index": 0,
+    "label": "Pen and brush cross divider",
+    "design_id": "imported:fd158696a7b37f62",
+    "verification": {
+     "stage": "joints_verified",
+     "label": "Joints verified (each joint on its own)",
+     "status": "verified"
+    },
+    "allocated": true,
+    "reason": null,
+    "piece_ids": [
+     "SCR-DEMO01#1"
+    ],
+    "materials_used": [
+     {
+      "id": "SCR-DEMO01#1",
+      "name": "Moving-box corrugated",
+      "category": "corrugated_cardboard",
+      "length_mm": 420.0,
+      "width_mm": 297.0,
+      "thickness_mm": 4.0,
+      "quantity": 1,
+      "outline_mm": null,
+      "damaged_mm": [
+       [
+        [
+         300.0,
+         200.0
+        ],
+        [
+         340.0,
+         200.0
+        ],
+        [
+         340.0,
+         240.0
+        ],
+        [
+         300.0,
+         240.0
+        ]
+       ]
+      ],
+      "flute_dir": "length",
+      "fit_clearance_mm": null
+     }
+    ],
+    "parts_placed": 2,
+    "sheet_request": {
+     "design_id": "imported:fd158696a7b37f62",
+     "materials": [
+      {
+       "id": "SCR-DEMO01#1",
+       "name": "Moving-box corrugated",
+       "category": "corrugated_cardboard",
+       "length_mm": 420.0,
+       "width_mm": 297.0,
+       "thickness_mm": 4.0,
+       "quantity": 1,
+       "outline_mm": null,
+       "damaged_mm": [
+        [
+         [
+          300.0,
+          200.0
+         ],
+         [
+          340.0,
+          200.0
+         ],
+         [
+          340.0,
+          240.0
+         ],
+         [
+          300.0,
+          240.0
+         ]
+        ]
+       ],
+       "flute_dir": "length",
+       "fit_clearance_mm": null
+      }
+     ],
+     "proposal": {
+      "schema": "flat-sheet/2",
+      "name": "Pen and brush cross divider",
+      "purpose": "A small cross divider that splits a pot or box into four compartments.",
+      "use_context": "Desk pot or drawer",
+      "function": {
+       "action": "separate",
+       "objects": [
+        "pens",
+        "brushes"
+       ]
+      },
+      "rationale": "Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+      "stock_group": "sc-b130f378fa26",
+      "material_family_hint": "corrugated_cardboard",
+      "parts": [
+       {
+        "id": "PANEL_A",
+        "label": "Panel A (slot opens on its lower edge)",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          120.0,
+          0.0
+         ],
+         [
+          120.0,
+          50.0
+         ],
+         [
+          0.0,
+          50.0
+         ]
+        ],
+        "slots": [
+         {
+          "id": "s1",
+          "edge": "v_min",
+          "at_mm": 60.0,
+          "depth_mm": 25.0
+         }
+        ],
+        "grain": "any"
+       },
+       {
+        "id": "PANEL_B",
+        "label": "Panel B (slot opens on its upper edge)",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          120.0,
+          0.0
+         ],
+         [
+          120.0,
+          50.0
+         ],
+         [
+          0.0,
+          50.0
+         ]
+        ],
+        "slots": [
+         {
+          "id": "s1",
+          "edge": "v_max",
+          "at_mm": 60.0,
+          "depth_mm": 25.0
+         }
+        ],
+        "grain": "any"
+       }
+      ],
+      "assembly": [
+       {
+        "instance": "PANEL_A",
+        "u_axis": "x",
+        "v_axis": "y",
+        "n_axis": "z",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 58.0
+       },
+       {
+        "instance": "PANEL_B",
+        "u_axis": "z",
+        "v_axis": "y",
+        "n_axis": "x",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 58.0
+       }
+      ],
+      "assembly_steps": [
+       "Cut both strips and all slots.",
+       "Hold Panel B upright with its slot opening upward.",
+       "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+      ],
+      "assumptions": [
+       "The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+      ],
+      "joints": [
+       {
+        "id": "j1",
+        "type": "cross_lap",
+        "seat": "mutual_bottoms",
+        "insert": "-y",
+        "a": "PANEL_A/s1",
+        "b": "PANEL_B/s1"
+       }
+      ],
+      "functional_checks": [
+       {
+        "id": "f1",
+        "kind": "object_fits",
+        "object": "illustrative 40 mm pen bundle box",
+        "box_mm": [
+         40.0,
+         40.0,
+         40.0
+        ],
+        "at_mm": [
+         9.0,
+         0.0,
+         9.0
+        ],
+        "up_axis": "+y",
+        "support": "none",
+        "clearance_mm": 0.2
+       }
+      ]
+     },
+     "settings": {
+      "clearance_mm": 3.0,
+      "edge_margin_mm": 5.0,
+      "rotations": [
+       0,
+       90,
+       180,
+       270
+      ]
+     }
+    }
+   },
+   {
+    "index": 1,
+    "label": "Cardboard phone stand",
+    "design_id": "imported:06f3fad7a7b2765d",
+    "verification": {
+     "stage": "layout_verified",
+     "label": "Layout verified",
+     "status": "verified"
+    },
+    "allocated": true,
+    "reason": null,
+    "piece_ids": [
+     "SCR-DEMO01#1/op1.1"
+    ],
+    "materials_used": [
+     {
+      "id": "SCR-DEMO01#1/op1.1",
+      "name": "Moving-box corrugated remnant op1.1",
+      "category": "corrugated_cardboard",
+      "length_mm": 420.0,
+      "width_mm": 297.0,
+      "thickness_mm": 4.0,
+      "quantity": 1,
+      "outline_mm": [
+       [
+        0.0,
+        297.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        420.0,
+        0.0
+       ],
+       [
+        420.0,
+        297.0
+       ]
+      ],
+      "damaged_mm": [
+       [
+        [
+         300.0,
+         240.0
+        ],
+        [
+         300.0,
+         200.0
+        ],
+        [
+         340.0,
+         200.0
+        ],
+        [
+         340.0,
+         240.0
+        ]
+       ],
+       [
+        [
+         65.9061,
+         2.0061
+        ],
+        [
+         125.0062,
+         2.0061
+        ],
+        [
+         128.0061,
+         2.0061
+        ],
+        [
+         251.0062,
+         2.0061
+        ],
+        [
+         251.0062,
+         58.0061
+        ],
+        [
+         188.9062,
+         58.0061
+        ],
+        [
+         187.1062,
+         58.0061
+        ],
+        [
+         128.0061,
+         58.0061
+        ],
+        [
+         125.0062,
+         58.0061
+        ],
+        [
+         2.0061,
+         58.0061
+        ],
+        [
+         2.0061,
+         2.0061
+        ]
+       ]
+      ],
+      "flute_dir": "length",
+      "fit_clearance_mm": null
+     }
+    ],
+    "parts_placed": 4,
+    "sheet_request": {
+     "design_id": "imported:06f3fad7a7b2765d",
+     "materials": [
+      {
+       "id": "SCR-DEMO01#1/op1.1",
+       "name": "Moving-box corrugated remnant op1.1",
+       "category": "corrugated_cardboard",
+       "length_mm": 420.0,
+       "width_mm": 297.0,
+       "thickness_mm": 4.0,
+       "quantity": 1,
+       "outline_mm": [
+        [
+         0.0,
+         297.0
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         420.0,
+         0.0
+        ],
+        [
+         420.0,
+         297.0
+        ]
+       ],
+       "damaged_mm": [
+        [
+         [
+          300.0,
+          240.0
+         ],
+         [
+          300.0,
+          200.0
+         ],
+         [
+          340.0,
+          200.0
+         ],
+         [
+          340.0,
+          240.0
+         ]
+        ],
+        [
+         [
+          65.9061,
+          2.0061
+         ],
+         [
+          125.0062,
+          2.0061
+         ],
+         [
+          128.0061,
+          2.0061
+         ],
+         [
+          251.0062,
+          2.0061
+         ],
+         [
+          251.0062,
+          58.0061
+         ],
+         [
+          188.9062,
+          58.0061
+         ],
+         [
+          187.1062,
+          58.0061
+         ],
+         [
+          128.0061,
+          58.0061
+         ],
+         [
+          125.0062,
+          58.0061
+         ],
+         [
+          2.0061,
+          58.0061
+         ],
+         [
+          2.0061,
+          2.0061
+         ]
+        ]
+       ],
+       "flute_dir": "length",
+       "fit_clearance_mm": null
+      }
+     ],
+     "proposal": {
+      "schema": "flat-sheet/2",
+      "name": "Cardboard phone stand",
+      "purpose": "Four-part flat-pack stand: two side panels and two half-lap rails. Regression fixture for the compiler: this is the built-in phone stand written as an ordinary flat-sheet/2 proposal.",
+      "use_context": "Desk",
+      "function": {
+       "action": "hold",
+       "objects": [
+        "phone"
+       ]
+      },
+      "stock_group": "sc-b130f378fa26",
+      "material_family_hint": "corrugated_cardboard",
+      "parts": [
+       {
+        "id": "S1",
+        "label": "Side panel S1",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          80.0,
+          0.0
+         ],
+         [
+          80.0,
+          10.0
+         ],
+         [
+          75.34,
+          10.0
+         ],
+         [
+          33.4,
+          100.0
+         ],
+         [
+          0.0,
+          100.0
+         ]
+        ],
+        "slots": [
+         {
+          "id": "s1",
+          "edge": "v_min",
+          "at_mm": 40.0,
+          "depth_mm": 12.0
+         },
+         {
+          "id": "s2",
+          "edge": "u_min",
+          "at_mm": 50.0,
+          "depth_mm": 12.0
+         }
+        ],
+        "grain": "any"
+       },
+       {
+        "id": "S2",
+        "label": "Side panel S2",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          80.0,
+          0.0
+         ],
+         [
+          80.0,
+          10.0
+         ],
+         [
+          75.34,
+          10.0
+         ],
+         [
+          33.4,
+          100.0
+         ],
+         [
+          0.0,
+          100.0
+         ]
+        ],
+        "slots": [
+         {
+          "id": "s1",
+          "edge": "v_min",
+          "at_mm": 40.0,
+          "depth_mm": 12.0
+         },
+         {
+          "id": "s2",
+          "edge": "u_min",
+          "at_mm": 50.0,
+          "depth_mm": 12.0
+         }
+        ],
+        "grain": "any"
+       },
+       {
+        "id": "B1",
+        "label": "Base rail B1",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          71.0,
+          0.0
+         ],
+         [
+          71.0,
+          12.0
+         ],
+         [
+          66.8,
+          12.0
+         ],
+         [
+          66.8,
+          24.0
+         ],
+         [
+          4.2,
+          24.0
+         ],
+         [
+          4.2,
+          12.0
+         ],
+         [
+          0.0,
+          12.0
+         ]
+        ],
+        "slots": [],
+        "grain": "any"
+       },
+       {
+        "id": "K1",
+        "label": "Back rail K1",
+        "quantity": 1,
+        "outline_mm": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          71.0,
+          0.0
+         ],
+         [
+          71.0,
+          12.0
+         ],
+         [
+          66.8,
+          12.0
+         ],
+         [
+          66.8,
+          24.0
+         ],
+         [
+          4.2,
+          24.0
+         ],
+         [
+          4.2,
+          12.0
+         ],
+         [
+          0.0,
+          12.0
+         ]
+        ],
+        "slots": [],
+        "grain": "any"
+       }
+      ],
+      "assembly": [
+       {
+        "instance": "S1",
+        "u_axis": "x",
+        "v_axis": "y",
+        "n_axis": "z",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 0.0
+       },
+       {
+        "instance": "S2",
+        "u_axis": "x",
+        "v_axis": "y",
+        "n_axis": "z",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 67.0
+       },
+       {
+        "instance": "B1",
+        "u_axis": "z",
+        "v_axis": "y",
+        "n_axis": "x",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 38.0
+       },
+       {
+        "instance": "K1",
+        "u_axis": "z",
+        "v_axis": "x",
+        "n_axis": "y",
+        "u_offset_mm": 0.0,
+        "v_offset_mm": 0.0,
+        "n_offset_mm": 48.0
+       }
+      ],
+      "assembly_steps": [],
+      "assumptions": [
+       "Written from fabrication/parts.py coordinates for the compiler regression test."
+      ]
+     },
+     "settings": {
+      "clearance_mm": 3.0,
+      "edge_margin_mm": 5.0,
+      "rotations": [
+       0,
+       90,
+       180,
+       270
+      ]
+     }
+    }
+   }
+  ],
+  "pieces": [
+   {
+    "id": "SCR-DEMO01#1",
+    "root_id": "SCR-DEMO01#1",
+    "parent_id": null,
+    "material_id": "SCR-DEMO01#1",
+    "name": "Moving-box corrugated",
+    "category": "corrugated_cardboard",
+    "thickness_mm": 4.0,
+    "flute_dir": "length",
+    "length_mm": 420.0,
+    "width_mm": 297.0,
+    "outline_mm": null,
+    "excluded_regions_mm": [
+     [
+      [
+       300.0,
+       200.0
+      ],
+      [
+       340.0,
+       200.0
+      ],
+      [
+       340.0,
+       240.0
+      ],
+      [
+       300.0,
+       240.0
+      ]
+     ]
+    ],
+    "origin_in_parent_mm": [
+     0.0,
+     0.0
+    ],
+    "origin_in_root_mm": [
+     0.0,
+     0.0
+    ],
+    "produced_by": null,
+    "measurement_source": "user_entered",
+    "status": "consumed",
+    "ineligible_reason": null,
+    "consumed_by": "op1",
+    "usable_area_mm2": 123140.0
+   },
+   {
+    "id": "SCR-DEMO01#1/op1.1",
+    "root_id": "SCR-DEMO01#1",
+    "parent_id": "SCR-DEMO01#1",
+    "material_id": "SCR-DEMO01#1",
+    "name": "Moving-box corrugated remnant op1.1",
+    "category": "corrugated_cardboard",
+    "thickness_mm": 4.0,
+    "flute_dir": "length",
+    "length_mm": 420.0,
+    "width_mm": 297.0,
+    "outline_mm": [
+     [
+      420.0,
+      297.0
+     ],
+     [
+      420.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      297.0
+     ]
+    ],
+    "excluded_regions_mm": [
+     [
+      [
+       300.0,
+       240.0
+      ],
+      [
+       300.0,
+       200.0
+      ],
+      [
+       340.0,
+       200.0
+      ],
+      [
+       340.0,
+       240.0
+      ]
+     ],
+     [
+      [
+       65.9061,
+       2.0061
+      ],
+      [
+       125.0062,
+       2.0061
+      ],
+      [
+       128.0061,
+       2.0061
+      ],
+      [
+       251.0062,
+       2.0061
+      ],
+      [
+       251.0062,
+       58.0061
+      ],
+      [
+       188.9062,
+       58.0061
+      ],
+      [
+       187.1062,
+       58.0061
+      ],
+      [
+       128.0061,
+       58.0061
+      ],
+      [
+       125.0062,
+       58.0061
+      ],
+      [
+       2.0061,
+       58.0061
+      ],
+      [
+       2.0061,
+       2.0061
+      ]
+     ]
+    ],
+    "origin_in_parent_mm": [
+     0.0,
+     0.0
+    ],
+    "origin_in_root_mm": [
+     0.0,
+     0.0
+    ],
+    "produced_by": "op1",
+    "measurement_source": "derived from the cut layout of op1 (not measured)",
+    "status": "consumed",
+    "ineligible_reason": null,
+    "consumed_by": "op2",
+    "usable_area_mm2": 109195.994
+   },
+   {
+    "id": "SCR-DEMO01#1/op2.1",
+    "root_id": "SCR-DEMO01#1",
+    "parent_id": "SCR-DEMO01#1/op1.1",
+    "material_id": "SCR-DEMO01#1",
+    "name": "Moving-box corrugated remnant op1.1 remnant op2.1",
+    "category": "corrugated_cardboard",
+    "thickness_mm": 4.0,
+    "flute_dir": "length",
+    "length_mm": 420.0,
+    "width_mm": 297.0,
+    "outline_mm": [
+     [
+      0.0,
+      297.0
+     ],
+     [
+      420.0,
+      297.0
+     ],
+     [
+      420.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "excluded_regions_mm": [
+     [
+      [
+       128.0061,
+       2.0061
+      ],
+      [
+       251.0062,
+       2.0061
+      ],
+      [
+       251.0062,
+       58.0061
+      ],
+      [
+       188.9062,
+       58.0061
+      ],
+      [
+       187.1062,
+       58.0061
+      ],
+      [
+       128.0061,
+       58.0061
+      ],
+      [
+       125.0062,
+       58.0061
+      ],
+      [
+       2.0061,
+       58.0061
+      ],
+      [
+       2.0061,
+       2.0061
+      ],
+      [
+       65.9061,
+       2.0061
+      ],
+      [
+       125.0062,
+       2.0061
+      ]
+     ],
+     [
+      [
+       340.0,
+       200.0
+      ],
+      [
+       340.0,
+       240.0
+      ],
+      [
+       300.0,
+       240.0
+      ],
+      [
+       300.0,
+       200.0
+      ]
+     ],
+     [
+      [
+       233.006,
+       92.0061
+      ],
+      [
+       238.7543,
+       92.0061
+      ],
+      [
+       280.6943,
+       2.0061
+      ],
+      [
+       316.0061,
+       2.0061
+      ],
+      [
+       319.006,
+       2.0061
+      ],
+      [
+       358.1061,
+       2.0061
+      ],
+      [
+       359.9061,
+       2.0061
+      ],
+      [
+       402.0061,
+       2.0061
+      ],
+      [
+       402.0061,
+       18.0061
+      ],
+      [
+       396.2578,
+       18.0061
+      ],
+      [
+       391.9707,
+       27.206
+      ],
+      [
+       399.9939,
+       27.206
+      ],
+      [
+       399.9939,
+       23.006
+      ],
+      [
+       417.9939,
+       23.006
+      ],
+      [
+       417.9939,
+       100.006
+      ],
+      [
+       399.9939,
+       100.006
+      ],
+      [
+       399.9939,
+       95.806
+      ],
+      [
+       387.9939,
+       95.806
+      ],
+      [
+       387.9939,
+       35.7399
+      ],
+      [
+       354.3178,
+       108.0061
+      ],
+      [
+       319.006,
+       108.0061
+      ],
+      [
+       316.0061,
+       108.0061
+      ],
+      [
+       276.906,
+       108.0061
+      ],
+      [
+       275.106,
+       108.0061
+      ],
+      [
+       233.006,
+       108.0061
+      ]
+     ],
+     [
+      [
+       2.0061,
+       60.0122
+      ],
+      [
+       79.0061,
+       60.0122
+      ],
+      [
+       79.0061,
+       78.0122
+      ],
+      [
+       74.8061,
+       78.0122
+      ],
+      [
+       74.8061,
+       90.0122
+      ],
+      [
+       6.2061,
+       90.0122
+      ],
+      [
+       6.2061,
+       78.0122
+      ],
+      [
+       2.0061,
+       78.0122
+      ]
+     ]
+    ],
+    "origin_in_parent_mm": [
+     0.0,
+     0.0
+    ],
+    "origin_in_root_mm": [
+     0.0,
+     0.0
+    ],
+    "produced_by": "op2",
+    "measurement_source": "derived from the cut layout of op2 (not measured)",
+    "status": "available",
+    "ineligible_reason": null,
+    "consumed_by": null,
+    "usable_area_mm2": 91689.844
+   }
+  ],
+  "operations": [
+   {
+    "id": "op1",
+    "product_index": 0,
+    "design_id": "imported:fd158696a7b37f62",
+    "piece_id": "SCR-DEMO01#1",
+    "part_instances": [
+     "PANEL_A",
+     "PANEL_B"
+    ],
+    "placed": [
+     {
+      "instance_id": "PANEL_A",
+      "part_id": "PANEL_A",
+      "label": "Panel A (slot opens on its lower edge)",
+      "sheet_index": 0,
+      "rotation_deg": 0,
+      "x_mm": 5.0061,
+      "y_mm": 5.0061,
+      "width_mm": 120.0,
+      "height_mm": 50.0,
+      "outline": [
+       [
+        5.0061,
+        5.0061
+       ],
+       [
+        125.0061,
+        5.0061
+       ],
+       [
+        125.0061,
+        55.0061
+       ],
+       [
+        5.0061,
+        55.0061
+       ]
+      ],
+      "cutouts": [
+       [
+        [
+         62.906099999999995,
+         5.0061
+        ],
+        [
+         67.1061,
+         5.0061
+        ],
+        [
+         67.1061,
+         30.0061
+        ],
+        [
+         62.906099999999995,
+         30.0061
+        ]
+       ]
+      ]
+     },
+     {
+      "instance_id": "PANEL_B",
+      "part_id": "PANEL_B",
+      "label": "Panel B (slot opens on its upper edge)",
+      "sheet_index": 0,
+      "rotation_deg": 0,
+      "x_mm": 128.0062,
+      "y_mm": 5.0061,
+      "width_mm": 120.0,
+      "height_mm": 50.0,
+      "outline": [
+       [
+        128.0062,
+        5.0061
+       ],
+       [
+        248.0062,
+        5.0061
+       ],
+       [
+        248.0062,
+        55.0061
+       ],
+       [
+        128.0062,
+        55.0061
+       ]
+      ],
+      "cutouts": [
+       [
+        [
+         185.9062,
+         30.0061
+        ],
+        [
+         190.1062,
+         30.0061
+        ],
+        [
+         190.1062,
+         55.0061
+        ],
+        [
+         185.9062,
+         55.0061
+        ]
+       ]
+      ]
+     }
+    ],
+    "usable_area_mm2": 123140.0,
+    "parts_area_mm2": 11790.0,
+    "kerf_area_mm2": 2154.006,
+    "remnant_ids": [
+     "SCR-DEMO01#1/op1.1"
+    ],
+    "discarded": []
+   },
+   {
+    "id": "op2",
+    "product_index": 1,
+    "design_id": "imported:06f3fad7a7b2765d",
+    "piece_id": "SCR-DEMO01#1/op1.1",
+    "part_instances": [
+     "S1",
+     "S2",
+     "B1",
+     "K1"
+    ],
+    "placed": [
+     {
+      "instance_id": "S1",
+      "part_id": "S1",
+      "label": "Side panel S1",
+      "sheet_index": 0,
+      "rotation_deg": 180,
+      "x_mm": 236.006,
+      "y_mm": 5.0061,
+      "width_mm": 80.0,
+      "height_mm": 100.0,
+      "outline": [
+       [
+        316.006,
+        105.0061
+       ],
+       [
+        236.006,
+        105.0061
+       ],
+       [
+        236.006,
+        95.0061
+       ],
+       [
+        240.666,
+        95.0061
+       ],
+       [
+        282.606,
+        5.0061
+       ],
+       [
+        316.006,
+        5.0061
+       ]
+      ],
+      "cutouts": [
+       [
+        [
+         278.106,
+         105.0061
+        ],
+        [
+         273.906,
+         105.0061
+        ],
+        [
+         273.906,
+         93.0061
+        ],
+        [
+         278.106,
+         93.0061
+        ]
+       ],
+       [
+        [
+         316.006,
+         57.1061
+        ],
+        [
+         304.006,
+         57.1061
+        ],
+        [
+         304.006,
+         52.906099999999995
+        ],
+        [
+         316.006,
+         52.906099999999995
+        ]
+       ]
+      ]
+     },
+     {
+      "instance_id": "S2",
+      "part_id": "S2",
+      "label": "Side panel S2",
+      "sheet_index": 0,
+      "rotation_deg": 0,
+      "x_mm": 319.0061,
+      "y_mm": 5.0061,
+      "width_mm": 80.0,
+      "height_mm": 100.0,
+      "outline": [
+       [
+        319.0061,
+        5.0061
+       ],
+       [
+        399.0061,
+        5.0061
+       ],
+       [
+        399.0061,
+        15.0061
+       ],
+       [
+        394.3461,
+        15.0061
+       ],
+       [
+        352.4061,
+        105.0061
+       ],
+       [
+        319.0061,
+        105.0061
+       ]
+      ],
+      "cutouts": [
+       [
+        [
+         356.9061,
+         5.0061
+        ],
+        [
+         361.1061,
+         5.0061
+        ],
+        [
+         361.1061,
+         17.0061
+        ],
+        [
+         356.9061,
+         17.0061
+        ]
+       ],
+       [
+        [
+         319.0061,
+         52.906099999999995
+        ],
+        [
+         331.0061,
+         52.906099999999995
+        ],
+        [
+         331.0061,
+         57.1061
+        ],
+        [
+         319.0061,
+         57.1061
+        ]
+       ]
+      ]
+     },
+     {
+      "instance_id": "B1",
+      "part_id": "B1",
+      "label": "Base rail B1",
+      "sheet_index": 0,
+      "rotation_deg": 90,
+      "x_mm": 390.9939,
+      "y_mm": 26.006,
+      "width_mm": 24.0,
+      "height_mm": 71.0,
+      "outline": [
+       [
+        414.9939,
+        26.006
+       ],
+       [
+        414.9939,
+        97.006
+       ],
+       [
+        402.9939,
+        97.006
+       ],
+       [
+        402.9939,
+        92.806
+       ],
+       [
+        390.9939,
+        92.806
+       ],
+       [
+        390.9939,
+        30.206
+       ],
+       [
+        402.9939,
+        30.206
+       ],
+       [
+        402.9939,
+        26.006
+       ]
+      ],
+      "cutouts": []
+     },
+     {
+      "instance_id": "K1",
+      "part_id": "K1",
+      "label": "Back rail K1",
+      "sheet_index": 0,
+      "rotation_deg": 0,
+      "x_mm": 5.0061,
+      "y_mm": 63.0122,
+      "width_mm": 71.0,
+      "height_mm": 24.0,
+      "outline": [
+       [
+        5.0061,
+        63.0122
+       ],
+       [
+        76.0061,
+        63.0122
+       ],
+       [
+        76.0061,
+        75.0122
+       ],
+       [
+        71.8061,
+        75.0122
+       ],
+       [
+        71.8061,
+        87.0122
+       ],
+       [
+        9.2061,
+        87.0122
+       ],
+       [
+        9.2061,
+        75.0122
+       ],
+       [
+        5.0061,
+        75.0122
+       ]
+      ],
+      "cutouts": []
+     }
+    ],
+    "usable_area_mm2": 109195.994,
+    "parts_area_mm2": 14391.4,
+    "kerf_area_mm2": 3114.75,
+    "remnant_ids": [
+     "SCR-DEMO01#1/op2.1"
+    ],
+    "discarded": []
+   }
+  ],
+  "orders_evaluated": [
+   {
+    "order": [
+     "Pen and brush cross divider",
+     "Cardboard phone stand"
+    ],
+    "products_allocated": 2,
+    "eligible_remnant_area_mm2": 91689.844,
+    "chosen": true
+   },
+   {
+    "order": [
+     "Cardboard phone stand",
+     "Pen and brush cross divider"
+    ],
+    "products_allocated": 2,
+    "eligible_remnant_area_mm2": 91178.797,
+    "chosen": false
+   }
+  ],
+  "search": {
+   "mode": "all_orders",
+   "orders_possible": 2,
+   "orders_evaluated": 2,
+   "stopped_by_time_limit": false,
+   "max_seconds": 30.0,
+   "seconds": 0.0,
+   "objective": "most products allocated, then largest total area of eligible remnants; ties keep the earlier order"
+  },
+  "chosen_order": [
+   "Pen and brush cross divider",
+   "Cardboard phone stand"
+  ],
+  "unused_stock": [
+   {
+    "id": "SCR-DEMO01#1/op2.1",
+    "root_id": "SCR-DEMO01#1",
+    "parent_id": "SCR-DEMO01#1/op1.1",
+    "usable_area_mm2": 91689.844,
+    "length_mm": 420.0,
+    "width_mm": 297.0
+   }
+  ],
+  "summary": [
+   {
+    "root_id": "SCR-DEMO01#1",
+    "name": "Moving-box corrugated",
+    "usable_area_mm2": 123140.0,
+    "parts_area_mm2": 26181.4,
+    "kerf_area_mm2": 5268.756,
+    "available_area_mm2": 91689.844,
+    "ineligible_area_mm2": 0,
+    "operations": [
+     "op1",
+     "op2"
+    ]
+   }
+  ],
+  "check": {
+   "passed": true,
+   "violations": [],
+   "checks": "A1 to A9, recomputed from the output coordinates (allocation_check.py)"
+  }
+ }
+}

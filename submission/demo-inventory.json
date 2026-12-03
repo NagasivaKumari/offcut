@@ -1,0 +1,29 @@
+[
+  {
+    "id": "demo-box",
+    "name": "Moving-box cardboard",
+    "category": "corrugated_cardboard",
+    "length_mm": 420,
+    "width_mm": 297,
+    "thickness_mm": 4.0,
+    "quantity": 1
+  },
+  {
+    "id": "demo-lids",
+    "name": "Shoebox lids",
+    "category": "cardboard",
+    "length_mm": 200,
+    "width_mm": 150,
+    "thickness_mm": 4.0,
+    "quantity": 2
+  },
+  {
+    "id": "demo-ply",
+    "name": "Plywood offcut",
+    "category": "plywood",
+    "length_mm": 300,
+    "width_mm": 200,
+    "thickness_mm": 6.0,
+    "quantity": 1
+  }
+]

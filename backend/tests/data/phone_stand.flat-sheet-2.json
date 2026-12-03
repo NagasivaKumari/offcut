@@ -1,0 +1,42 @@
+{
+  "schema": "flat-sheet/2",
+  "name": "Cardboard phone stand",
+  "purpose": "Four-part flat-pack stand: two side panels and two half-lap rails. Regression fixture for the compiler: this is the built-in phone stand written as an ordinary flat-sheet/2 proposal.",
+  "use_context": "Desk",
+  "function": {"action": "hold", "objects": ["phone"]},
+  "stock_group": "G1",
+  "material_family_hint": "corrugated_cardboard",
+  "parts": [
+    {
+      "id": "S1", "label": "Side panel S1",
+      "outline_mm": [[0, 0], [80, 0], [80, 10], [75.34, 10], [33.4, 100], [0, 100]],
+      "slots": [
+        {"id": "s1", "edge": "v_min", "at_mm": 40, "depth_mm": 12},
+        {"id": "s2", "edge": "u_min", "at_mm": 50, "depth_mm": 12}
+      ]
+    },
+    {
+      "id": "S2", "label": "Side panel S2",
+      "outline_mm": [[0, 0], [80, 0], [80, 10], [75.34, 10], [33.4, 100], [0, 100]],
+      "slots": [
+        {"id": "s1", "edge": "v_min", "at_mm": 40, "depth_mm": 12},
+        {"id": "s2", "edge": "u_min", "at_mm": 50, "depth_mm": 12}
+      ]
+    },
+    {
+      "id": "B1", "label": "Base rail B1",
+      "outline_mm": [[0, 0], [71, 0], [71, 12], [66.8, 12], [66.8, 24], [4.2, 24], [4.2, 12], [0, 12]]
+    },
+    {
+      "id": "K1", "label": "Back rail K1",
+      "outline_mm": [[0, 0], [71, 0], [71, 12], [66.8, 12], [66.8, 24], [4.2, 24], [4.2, 12], [0, 12]]
+    }
+  ],
+  "assembly": [
+    {"instance": "S1", "u_axis": "x", "v_axis": "y", "n_axis": "z", "n_offset_mm": 0},
+    {"instance": "S2", "u_axis": "x", "v_axis": "y", "n_axis": "z", "n_offset_mm": 67},
+    {"instance": "B1", "u_axis": "z", "v_axis": "y", "n_axis": "x", "n_offset_mm": 38},
+    {"instance": "K1", "u_axis": "z", "v_axis": "x", "n_axis": "y", "n_offset_mm": 48}
+  ],
+  "assumptions": ["Written from fabrication/parts.py coordinates for the compiler regression test."]
+}

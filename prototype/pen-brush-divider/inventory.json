@@ -1,0 +1,9 @@
+{
+  "id": "proto-card",
+  "name": "Cardboard piece 150 x 130",
+  "category": "corrugated_cardboard",
+  "length_mm": 150.0,
+  "width_mm": 130.0,
+  "thickness_mm": 4.0,
+  "quantity": 1
+}

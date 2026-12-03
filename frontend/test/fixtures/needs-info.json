@@ -1,0 +1,26 @@
+{
+ "design_id": "phone-stand",
+ "verdict": "needs_information",
+ "summary": "Record the thickness of your material to check it against Cardboard phone stand.",
+ "findings": [
+  {
+   "code": "THICKNESS_UNKNOWN",
+   "severity": "warning",
+   "message": "Shoebox lid: thickness has not been measured. This design needs 3.5 to 4.2 mm material, so this sheet is left out until you record its thickness.",
+   "material_id": "SCR-AAAAAA",
+   "part_id": null
+  },
+  {
+   "code": "CATEGORY_NOTE",
+   "severity": "info",
+   "message": "Shoebox lid: cardboard thickness varies across a sheet and compresses at joints. Measure it in several places; the slot fit is unverified.",
+   "material_id": "SCR-AAAAAA",
+   "part_id": null
+  }
+ ],
+ "usable_material_ids": [],
+ "excluded_material_ids": [
+  "SCR-AAAAAA"
+ ],
+ "placement": null
+}

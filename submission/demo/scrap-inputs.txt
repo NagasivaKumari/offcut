@@ -1,0 +1,47 @@
+OFFCUT DEMO: text to paste during the recording (the same values the rehearsal used)
+
+Scrap name:         Moving-box offcut (L, damaged)
+Material category:  Corrugated cardboard
+Material type:      Single wall
+Thickness (mm):     4
+Quantity:           1
+Tick:               Irregular outline
+
+1. Outline points (mm), a bow-tie, to show the refusal:
+0, 0
+100, 100
+100, 0
+0, 100
+
+2. Outline points (mm), the real L (420 x 297 sheet with a corner notch):
+0, 0
+420, 0
+420, 150
+200, 150
+200, 297
+0, 297
+
+3. Add a hole. First a bad one: every corner is inside the L but one edge crosses the notch (refused):
+390, 100
+150, 250
+390, 120
+
+4. Then the real hole:
+30, 30
+60, 30
+60, 60
+30, 60
+
+5. Add a damaged region (touches the right edge, which is allowed):
+380, 0
+420, 0
+420, 30
+380, 30
+
+6. Flute (corrugation) direction: length
+
+Expected on screen: "Valid geometry", usable area 903.0 cm2, card shows "6-point outline, 1 hole(s), 1 damaged, 903.0 cm2 usable".
+
+Proposals (Check Proposals page, "Proposal JSON" box): paste the whole contents of submission/demo/three-proposals.json
+Where did these come from: Repository sample proposals, written with the Kiro coding assistant; no AI service called
+Rebuild that file with: python submission/demo/build_demo_proposals.py

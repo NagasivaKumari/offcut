@@ -1,0 +1,14 @@
+# Offcut engine (Python 3.12). Versions are the ones the test suite was run with.
+# Do not add FastAPI: 0.115.6 is incompatible with Starlette 1.10 (see README).
+shapely==2.2.0
+numpy==1.26.4
+starlette==1.10.0
+pydantic==2.14.3
+uvicorn==0.34.0
+
+# AI discovery adapter (scripts/gemini_transport.py only; the engine package never imports it). Approved 2026-12-03.
+google-genai==3.3.0
+# Tests only
+pytest==9.0.3
+hypothesis==6.122.3
+httpx==0.28.1

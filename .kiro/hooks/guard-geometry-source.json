@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard geometry source of truth",
+      "trigger": "PreToolUse",
+      "description": "Asks for confirmation before writes to fabrication/parts.py or the protected geometry tests.",
+      "matcher": "^(fs_write|str_replace)$",
+      "action": {
+        "type": "command",
+        "command": "python .kiro/hooks/guard_geometry.py",
+        "timeout": 10
+      }
+    }
+  ]
+}

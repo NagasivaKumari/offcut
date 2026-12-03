@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+frontend/.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Test output
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+test_output.txt
+test_results.txt
+
+# Python tool caches and packaging
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+# Logs and env
+*.log
+.env
+.env.*
+!.env.example
+# Credentials and keys
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+secrets.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+# Editor and tool leftovers
+.vscode/
+.idea/
+*.swp
+*.bak
+*.orig
+.coverage
+htmlcov/
+.hypothesis/
+
+# Private pre-submission copies of documents (kept on disk, not published)
+submission/backup-before-m4-2026-12-03/
+
+# Private submission notes and rehearsal output (kept on disk, not published)
+submission/JUDGE_REVIEW.md
+submission/SUBMISSION_CHECKLIST.md
+submission/DEPLOYMENT_REQUIREMENTS.md
+submission/STUDENT_BONUS_CHECKLIST.md
+submission/DEVPOST_FORM_ANSWERS.md
+submission/ELIGIBILITY_AND_CATEGORY.md
+submission/OFFICIAL_RULES_CHECK.md
+submission/GITHUB_READINESS.md
+submission/SOCIAL_POST_DRAFT.md
+submission/demo/rehearsal/
+submission/demo/design-milestone/
+submission/demo/milestone2/
+submission/demo/milestone*/

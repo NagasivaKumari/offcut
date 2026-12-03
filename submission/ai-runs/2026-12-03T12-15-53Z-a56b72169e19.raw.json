@@ -1,0 +1,104 @@
+{
+  "record": {
+    "provider": "google-gemini",
+    "model": "gemini-3.8-flash",
+    "prompt_version": "discover-v1",
+    "mode": "live",
+    "requested_utc": "2026-12-03T12:15:53Z",
+    "request_sha256": "a56b72169e1972d57edaead3d9911d15b11fba864e261ef258f22e8ddeec3863",
+    "response_sha256": "73a60439d3eb8830475d638e3a0a6be72d6de81858bbbf2e70f5cfaa3062d2ad",
+    "usage": {
+      "tokens_in": 1073,
+      "tokens_out": 7986
+    },
+    "finish_reason": "MAX_TOKENS",
+    "estimated_cost_usd": 0.030752,
+    "pricing_assumed": {
+      "in_per_m_usd": 0.75,
+      "out_per_m_usd": 3.75,
+      "note": "configured by the approver; an estimate, not a bill"
+    },
+    "limits": {
+      "max_output_tokens": 8000,
+      "budget_usd": 0.1,
+      "max_calls": 1
+    },
+    "inventory_ids": [
+      "demo-box",
+      "demo-lids",
+      "demo-ply"
+    ]
+  },
+  "request": {
+    "model": "gemini-3.8-flash",
+    "system": "You help people make useful objects from sheet material they already own.\nYou propose designs. You do not decide whether a design can be made: a separate deterministic checker does, and it rejects\nany design that breaks a rule, with numbers. Do not claim that anything is strong, safe, tested or ready to cut.\nNever invent properties of the material that are not given. If something is unknown, say so in \"assumptions\".\n\nReply with ONE JSON object and nothing else (no markdown, no prose): {\"concepts\": [ ... ]}.\nGive 2 to 5 concepts that serve genuinely different purposes (a different function, not a different\nsize of the same thing). Fewer is better than a duplicate or a design that cannot fit the material. Each concept is an object\nwith exactly these keys: title, intended_use, why_useful, inventory_pieces_used (ids from the inventory), proposal,\nutilization_note, remnants_note, assumptions (list), risks (list: the reasons this design might fail).\n\n\"proposal\" uses the schema flat-sheet/2, an object with these keys (no others):\n  schema \"flat-sheet/2\"; name; purpose; use_context (optional); function (optional: {\"action\",\"objects\":[...]}); rationale (optional);\n  stock_group: the exact stock_class_id of ONE class from the inventory (it fixes the material and thickness; never state a thickness);\n  parts: [{\"id\" (capital letter first, then capitals, digits or _; at most 16 characters), \"label\", \"quantity\" (1 to 20),\n    \"outline_mm\": [[x,y],...] a simple polygon in the part's own plane, millimetres, x right, y up, coordinates 0 to 2000, 3 to 200 points,\n    \"slots\": [{\"id\" (like s1), \"edge\" (\"u_min\"|\"u_max\"|\"v_min\"|\"v_max\" = a bounding-box edge of the part), \"at_mm\" (position along that edge),\n      \"depth_mm\"}]}]   (do not state a slot width: it is derived as thickness + 0.2 mm; do not give holes);\n  assembly: [{\"instance\": \"ID\" (or \"ID#2\" for the second of a part with quantity 2), \"u_axis\",\"v_axis\",\"n_axis\" (a permutation of \"x\",\"y\",\"z\":\n    the part's x maps to u_axis, its y to v_axis, its thickness direction to n_axis), \"u_offset_mm\",\"v_offset_mm\",\"n_offset_mm\"}]\n    (every physical piece needs exactly one entry; pieces must not overlap in volume, and slots must let crossing parts pass);\n  joints (optional): [{\"id\":\"j1\",\"type\":\"cross_lap\",\"a\":\"ID/s1\",\"b\":\"ID/s1\",\"seat\":\"mutual_bottoms\",\"insert\":\"-y\"}] or\n    {\"type\":\"notch\",\"host\":\"ID/s1\",\"guest\":\"ID\",\"seat\":\"slot_bottom\",\"insert\":\"-y\"}; insert is the direction (+x,-x,+y,-y,+z,-z) the moving part travels;\n  functional_checks (optional): [{\"id\":\"f1\",\"kind\":\"object_fits\",\"object\":\"label\",\"box_mm\":[x,y,z],\"at_mm\":[x,y,z],\"up_axis\":\"+y\",\"support\":\"below\"|\"none\"}];\n  assembly_steps (list of short strings); assumptions (list).\nRules the checker enforces: every part must fit on one piece of the chosen class, with a 5 mm margin to each edge and 3 mm between parts;\nparts of the same object must touch to form one connected object; slot depth between twice the thickness and half the part extent;\nminimum feature width equal to the thickness; flat parts only (no curves in 3D, no bends, no glue, no screws); at most 12 part kinds and 64 pieces.\n",
+    "user": "Inventory (millimetres; measurements typed by the user, measurement confidence unknown):\n- id demo-box; corrugated cardboard; 420 x 297; rectangle; thickness 4; quantity 1; stock_class_id sc-b130f378fa26\n- id demo-lids; cardboard; 200 x 150; rectangle; thickness 4; quantity 2; stock_class_id sc-1a83e3fa3254\n- id demo-ply; plywood; 300 x 200; rectangle; thickness 6; quantity 1; stock_class_id sc-bb7339965d31\n\nPropose objects that can be made from this inventory. Use the stock_class_id values above in stock_group.",
+    "max_output_tokens": 8000,
+    "temperature": 0.7,
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "intended_use": {
+                "type": "string"
+              },
+              "why_useful": {
+                "type": "string"
+              },
+              "inventory_pieces_used": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "proposal": {
+                "type": "object",
+                "description": "a flat-sheet/2 proposal"
+              },
+              "utilization_note": {
+                "type": "string"
+              },
+              "remnants_note": {
+                "type": "string"
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "risks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "assumptions",
+              "intended_use",
+              "inventory_pieces_used",
+              "proposal",
+              "remnants_note",
+              "risks",
+              "title",
+              "utilization_note",
+              "why_useful"
+            ]
+          }
+        }
+      },
+      "required": [
+        "concepts"
+      ]
+    }
+  },
+  "response_text": "{\n  \"concepts\": [\n    {\n      \"title\": \"Two-Piece Interlocking Desktop Tablet Stand\",\n      \"intended_use\": \"Holding a phone or tablet upright on a desk for video calls, reading, or watching media.\",\n      \"why_useful\": \"Provides a hands-free viewing angle using only two slotted parts that assemble and disassemble flat without fasteners.\",\n      \"inventory_pieces_used\": [\n        \"demo-ply\"\n      ],\n      \"proposal\": {\n        },\n      \"utilization_note\": \"Both parts (140x120 mm and 120x90 mm) nest comfortably onto the single 300x200 mm plywood panel with over 15 mm perimeter margin.\",\n      \"remnants_note\": \"A continuous strip of roughly 140x200 mm and 40x90 mm remains, suitable for smaller crafts or spacers.\",\n      \"assumptions\": [\n        \"Plywood thickness is uniform and matches the 6 mm inventory record.\",\n        \"Sheet is flat and free of significant warp that would impede cross-lap engagement.\",\n        \"Laser or CNC kerf is accounted for by the joint clearance formula.\"\n      ],\n      \"risks\": [\n        \"Cardboard or soft plywood could delaminate at the slot corners under repeated assembly.\",\n        \"Steep tilt angle might make tall tablets prone to tipping"
+}

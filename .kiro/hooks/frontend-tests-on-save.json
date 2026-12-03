@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Frontend unit tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the Vitest suite (storage, API guards, components; about 4 seconds) when frontend logic or component files are saved. Uses node directly because npm is broken on the development machine.",
+      "matcher": "frontend[/\\\\](components|lib)[/\\\\].*\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "node frontend/node_modules/vitest/vitest.mjs run --root frontend",
+        "timeout": 120
+      }
+    }
+  ]
+}

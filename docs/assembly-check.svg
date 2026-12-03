@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OFFCUT Assembly Check — Three-View Diagram
+  Worked example: t=4, c=0.2, θ=25°, H=100, D=80, H_r=24, L=10,
+                  W_p=71, P_th=9, W_i=63, W_r=71, sw=4.2, sd=12
+  All dimensions in mm. SVG scale noted per view.
+  Geometric check only — not physically validated.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1000 820"
+     width="1000" height="820"
+     font-family="'Segoe UI', Arial, sans-serif"
+     font-size="11">
+
+  <defs>
+    <marker id="da" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6Z" fill="#888"/>
+    </marker>
+    <marker id="da-r" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto">
+      <path d="M6,0 L0,3 L6,6Z" fill="#888"/>
+    </marker>
+    <marker id="ya" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6Z" fill="#f0c060"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="820" fill="#1a1612"/>
+
+  <!-- ══ TITLE ══ -->
+  <text x="500" y="22" text-anchor="middle" font-size="15" font-weight="bold" fill="#c8a96e">
+    OFFCUT Stand — Assembly Geometry Check (Three Views)
+  </text>
+  <text x="500" y="38" text-anchor="middle" font-size="9" fill="#6a5a4a" font-style="italic">
+    Worked example · t=4 c=0.2 θ=25° H=100 D=80 H_r=24 L=10 W_p=71 P_th=9 W_i=63 W_r=71 sw=4.2 sd=12 · Geometric only — not physically validated
+  </text>
+
+  <!-- ══════════════════════════════════════════════════════════
+       VIEW 1: FRONT VIEW  (z-y plane, looking in +x direction)
+       Scale: 2 px/mm   z→right, y→up (SVG y flipped)
+       Origin SVG: (60, 440)   → z=0,y=0 maps to SVG (60, 440)
+       svg_x = 60 + z*2    svg_y = 440 - y*2
+  ══════════════════════════════════════════════════════════════ -->
+
+  <text x="60" y="58" font-size="12" font-weight="bold" fill="#8ecf8e">FRONT VIEW (z-y)</text>
+  <text x="60" y="70" font-size="9" fill="#6a5a4a">Looking in +x direction (from front of stand) · Scale 2px/mm</text>
+
+  <!-- Axes -->
+  <line x1="55" y1="445" x2="230" y2="445" stroke="#444" stroke-width="0.7"/>
+  <text x="232" y="448" font-size="9" fill="#666">z</text>
+  <line x1="55" y1="445" x2="55" y2="240" stroke="#444" stroke-width="0.7"/>
+  <text x="50" y="237" font-size="9" fill="#666">y</text>
+
+  <!-- S1: z∈[0,4] = SVG x∈[60,68], y∈[0,100] = SVG y∈[440,240]  -->
+  <!-- Full height rectangle z=0..4, y=0..100 -->
+  <rect x="60" y="240" width="8" height="200" fill="#b8864e" fill-opacity="0.35" stroke="#c8a96e" stroke-width="1.4"/>
+  <!-- Lip step on S1: at y=10, z=0..4 — shown as shaded region at top of bottom section -->
+  <!-- S2: z∈[67,71] = SVG x∈[194,202], y∈[0,100] = SVG y∈[440,240] -->
+  <rect x="194" y="240" width="8" height="200" fill="#b8864e" fill-opacity="0.35" stroke="#c8a96e" stroke-width="1.4"/>
+
+  <!-- Part labels -->
+  <text x="64" y="345" text-anchor="middle" font-size="10" font-weight="bold" fill="#c8a96e" transform="rotate(-90,64,345)">S1</text>
+  <text x="198" y="345" text-anchor="middle" font-size="10" font-weight="bold" fill="#c8a96e" transform="rotate(-90,198,345)">S2</text>
+
+  <!-- B1: z∈[0,71] = SVG x∈[60,202], y∈[0,24] = SVG y∈[440,392] -->
+  <rect x="60" y="392" width="142" height="48" fill="#b8864e" fill-opacity="0.22" stroke="#8ecf8e" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="131" y="420" text-anchor="middle" font-size="10" fill="#8ecf8e">B1</text>
+
+  <!-- K1: z∈[0,71] = SVG x∈[60,202], y∈[48,52] = SVG y∈[344,336] (y_K=50, t=4→±2) -->
+  <rect x="60" y="336" width="142" height="8" fill="#8ecf8e" fill-opacity="0.30" stroke="#8ecf8e" stroke-width="1.2"/>
+  <text x="210" y="342" font-size="9" fill="#8ecf8e">K1</text>
+
+  <!-- Phone: z∈[0,71]=SVG x∈[60,202], at y=10 it starts (lip contact)
+       Phone in front view: width W_p=71=W_r, shown at y=L=10 up to some height
+       Phone is a rectangle z∈[0,71], y∈[10, 10+something] -->
+  <!-- Phone bottom edge at y=10 → SVG y=420, top at e.g. y=160mm → SVG y=120 -->
+  <rect x="60" y="120" width="142" height="300" fill="none" stroke="#f0c060" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="131" y="118" text-anchor="middle" font-size="9" fill="#f0c060">phone (W_p=71)</text>
+  <!-- Phone bottom line at y=L=10 → SVG y=420 -->
+  <line x1="60" y1="420" x2="202" y2="420" stroke="#f0c060" stroke-width="1.5"/>
+
+  <!-- Contact zones highlighted: S1 inner face to outer face = z∈[0,4] = SVG x∈[60,68] at y=10 -->
+  <rect x="60" y="418" width="8" height="4" fill="#e08040" fill-opacity="0.7" stroke="#e08040" stroke-width="0.5"/>
+  <rect x="194" y="418" width="8" height="4" fill="#e08040" fill-opacity="0.7" stroke="#e08040" stroke-width="0.5"/>
+
+  <!-- Contact labels -->
+  <line x1="64" y1="415" x2="40" y2="398" stroke="#e08040" stroke-width="0.8"/>
+  <text x="8" y="395" font-size="8" fill="#e08040">contact</text>
+  <text x="8" y="405" font-size="8" fill="#e08040">width=t=4</text>
+
+  <!-- Dimension: W_i inner spacing -->
+  <line x1="68" y1="455" x2="194" y2="455" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="131" y="465" text-anchor="middle" font-size="9" fill="#aaa">W_i = 63</text>
+
+  <!-- Dimension: W_r rail length -->
+  <line x1="60" y1="468" x2="202" y2="468" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="131" y="478" text-anchor="middle" font-size="9" fill="#aaa">W_r = 71 = W_p</text>
+
+  <!-- Dimension: H height -->
+  <line x1="46" y1="440" x2="46" y2="240" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="40" y="345" text-anchor="end" font-size="9" fill="#aaa">H=100</text>
+
+  <!-- Dimension: H_r -->
+  <line x1="210" y1="440" x2="210" y2="392" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="215" y="420" font-size="8" fill="#8ecf8e">H_r=24</text>
+
+  <!-- Dimension: t (S1 width) -->
+  <line x1="60" y1="490" x2="68" y2="490" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="64" y="500" text-anchor="middle" font-size="8" fill="#aaa">t=4</text>
+
+  <!-- y_K marker -->
+  <line x1="46" y1="340" x2="60" y2="340" stroke="#8ecf8e" stroke-width="0.7" stroke-dasharray="3,2"/>
+  <text x="40" y="343" text-anchor="end" font-size="8" fill="#8ecf8e">y_K=50</text>
+  <!-- L marker -->
+  <line x1="46" y1="420" x2="60" y2="420" stroke="#e08040" stroke-width="0.7" stroke-dasharray="3,2"/>
+  <text x="40" y="423" text-anchor="end" font-size="8" fill="#e08040">y=L=10</text>
+
+  <!-- Note on lateral constraint -->
+  <text x="60" y="515" font-size="8" fill="#f06060">⚠ No lateral constraint on phone in z-direction — open question (§5.2 item 1)</text>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       VIEW 2: SIDE VIEW  (x-y plane, looking in +z direction from S1 inner face)
+       Scale: 1.8 px/mm   x→right (front-to-back), y→up
+       Origin SVG: (340, 530)   → x=0,y=0 maps to SVG (340, 530)
+       svg_x = 340 + x*1.8    svg_y = 530 - y*1.8
+  ══════════════════════════════════════════════════════════════ -->
+
+  <text x="340" y="58" font-size="12" font-weight="bold" fill="#8ecf8e">SIDE VIEW (x-y)</text>
+  <text x="340" y="70" font-size="9" fill="#6a5a4a">Looking in +z direction (from inside S1) · Scale 1.8px/mm</text>
+
+  <!-- Axes -->
+  <line x1="334" y1="535" x2="510" y2="535" stroke="#444" stroke-width="0.7"/>
+  <text x="512" y="538" font-size="9" fill="#666">x (front→back)</text>
+  <line x1="334" y1="535" x2="334" y2="168" stroke="#444" stroke-width="0.7"/>
+  <text x="329" y="165" font-size="9" fill="#666">y</text>
+
+  <!-- Side panel outline — 6 vertices:
+       V0=(0,0)   → SVG(340,530)
+       V1=(80,0)  → SVG(484,530)
+       V2=(80,10) → SVG(484,512)
+       V3=(75.34,10)→SVG(475.6,512)
+       V4=(33.4,100)→SVG(400.1,350)
+       V5=(0,100) → SVG(340,350)
+  -->
+  <polygon points="340,530 484,530 484,512 475.6,512 400.1,350 340,350"
+           fill="#b8864e" fill-opacity="0.25" stroke="#c8a96e" stroke-width="1.6"/>
+
+  <!-- Lip surfaces highlighted -->
+  <line x1="484" y1="512" x2="484" y2="530" stroke="#e08040" stroke-width="2.5"/>
+  <line x1="475.6" y1="512" x2="484" y2="512" stroke="#e08040" stroke-width="2.5"/>
+
+  <!-- B-slot (opens from bottom): centre x=40→SVG x=412, width sw=4.2→7.56px, depth sd=12→21.6px -->
+  <!-- Slot at SVG x∈[412-3.78, 412+3.78]=[408.2,415.8], y∈[530,530-21.6]=[508.4,530] -->
+  <rect x="408.2" y="508.4" width="7.6" height="21.6"
+        fill="#1a1612" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- K-slot (opens from rear x=0→SVG x=340): centre y=50→SVG y=440, width sw=4.2→7.56px, depth sd=12→21.6px -->
+  <!-- Slot at SVG x∈[340,361.6], y∈[440-3.78,440+3.78]=[436.2,443.8] -->
+  <rect x="340" y="436.2" width="21.6" height="7.6"
+        fill="#1a1612" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- B1 cross-section in side view: x∈[x_B-sw/2, x_B+sw/2]=[37.9,42.1]→SVG x∈[408.2,415.8]
+       y∈[0,24]→SVG y∈[530,486.8] — shown as a vertical bar -->
+  <rect x="408.2" y="486.8" width="7.6" height="43.2"
+        fill="#8ecf8e" fill-opacity="0.25" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="420" y="510" font-size="8" fill="#8ecf8e">B1</text>
+
+  <!-- K1 cross-section in side view: x∈[0,24]→SVG x∈[340,383.2], y∈[48,52]→SVG y∈[443.6,436.4] -->
+  <rect x="340" y="436.4" width="43.2" height="7.2"
+        fill="#8ecf8e" fill-opacity="0.25" stroke="#8ecf8e" stroke-width="1"/>
+  <text x="360" y="434" font-size="8" fill="#8ecf8e">K1</text>
+
+  <!-- Table surface -->
+  <line x1="320" y1="530" x2="510" y2="530" stroke="#555" stroke-width="1" stroke-dasharray="6,3"/>
+
+  <!-- Phone cross-section (rotated rectangle):
+       Bottom-back  P_bb=(75.34,10) → SVG(475.6,512)  [= V3]
+       Bottom-front P_bf=(83.50,13.80) → SVG(490.3,505.2)
+       Top-back     P_tb=(11.97,145.97) → SVG(361.5,267.2)
+       Top-front    P_tf=(20.13,149.77) → SVG(376.2,260.4)
+  -->
+  <polygon points="475.6,512 490.3,505.2 376.2,260.4 361.5,267.2"
+           fill="#4060a0" fill-opacity="0.30" stroke="#8ab0e0" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="430" y="390" font-size="9" fill="#8ab0e0">phone</text>
+  <text x="430" y="402" font-size="8" fill="#8ab0e0">(P_th=9, rotated</text>
+  <text x="430" y="413" font-size="8" fill="#8ab0e0"> at θ=25°)</text>
+
+  <!-- Contact point P_bb = V3 -->
+  <circle cx="475.6" cy="512" r="3" fill="#f0c060"/>
+  <line x1="478" y1="508" x2="496" y2="496" stroke="#f0c060" stroke-width="0.8"/>
+  <text x="498" y="493" font-size="8" fill="#f0c060">P_bb = V3</text>
+  <text x="498" y="503" font-size="8" fill="#f0c060">point contact</text>
+
+  <!-- P_bf marker -->
+  <circle cx="490.3" cy="505.2" r="2.5" fill="#8ab0e0"/>
+  <line x1="492" y1="503" x2="508" y2="492" stroke="#8ab0e0" stroke-width="0.7"/>
+  <text x="510" y="490" font-size="8" fill="#8ab0e0">P_bf=(83.5,13.8)</text>
+  <text x="510" y="500" font-size="8" fill="#8ab0e0">clears lip top ✓</text>
+
+  <!-- Lip front face vertical: x=80→SVG x=484, y=0..10→SVG y=530..512 — already drawn as panel edge -->
+  <!-- Annotation: lip front face does NOT contact P_bf -->
+  <line x1="484" y1="505" x2="508" y2="516" stroke="#f06060" stroke-width="0.8"/>
+  <text x="510" y="514" font-size="8" fill="#f06060">lip front face</text>
+  <text x="510" y="524" font-size="8" fill="#f06060">ends at y=10 →</text>
+  <text x="510" y="534" font-size="8" fill="#f06060">P_bf at y=13.8</text>
+  <text x="510" y="544" font-size="8" fill="#f06060">clears lip ⚠</text>
+
+  <!-- Vertex labels -->
+  <text x="336" y="534" font-size="7" fill="#888">V0</text>
+  <text x="486" y="534" font-size="7" fill="#888">V1</text>
+  <text x="486" y="510" font-size="7" fill="#e08040">V2</text>
+  <text x="463" y="510" font-size="7" fill="#e08040">V3</text>
+  <text x="395" y="347" font-size="7" fill="#888">V4</text>
+  <text x="333" y="347" font-size="7" fill="#888">V5</text>
+
+  <!-- Dimensions -->
+  <!-- D: x=0..80 -->
+  <line x1="340" y1="548" x2="484" y2="548" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="412" y="558" text-anchor="middle" font-size="9" fill="#aaa">D = 80</text>
+
+  <!-- H: y=0..100 -->
+  <line x1="324" y1="530" x2="324" y2="350" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="318" y="444" text-anchor="end" font-size="9" fill="#aaa">H=100</text>
+
+  <!-- A: horizontal set-back -->
+  <line x1="400.1" y1="344" x2="484" y2="344" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="442" y="340" text-anchor="middle" font-size="8" fill="#aaa">A=46.6</text>
+
+  <!-- L: y=0..10 -->
+  <line x1="496" y1="530" x2="496" y2="512" stroke="#e08040" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="500" y="522" font-size="8" fill="#e08040">L=10</text>
+
+  <!-- A_L: lip depth -->
+  <line x1="475.6" y1="558" x2="484" y2="558" stroke="#e08040" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="480" y="568" text-anchor="middle" font-size="7" fill="#e08040">A_L=4.66</text>
+
+  <!-- y_K -->
+  <line x1="324" y1="440" x2="340" y2="440" stroke="#8ecf8e" stroke-width="0.7" stroke-dasharray="2,2"/>
+  <text x="318" y="443" text-anchor="end" font-size="8" fill="#8ecf8e">y_K=50</text>
+
+  <!-- x_B -->
+  <line x1="412" y1="535" x2="412" y2="548" stroke="#8ecf8e" stroke-width="0.7" stroke-dasharray="2,2"/>
+  <text x="412" y="578" text-anchor="middle" font-size="8" fill="#8ecf8e">x_B=40</text>
+
+  <!-- P_th thickness direction arrow -->
+  <line x1="475.6" y1="512" x2="490.3" y2="505.2" stroke="#8ab0e0" stroke-width="0.7" marker-end="url(#da)"/>
+  <text x="471" y="496" font-size="7" fill="#8ab0e0">P_th=9</text>
+
+  <!-- θ angle arc -->
+  <path d="M 484,530 A 28,28 0 0,0 471.1,504.4" fill="none" stroke="#f0c060" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="488" y="516" font-size="8" fill="#f0c060">θ=25°</text>
+
+  <!-- B-slot dimensions -->
+  <text x="400" y="506" font-size="7" fill="#8ecf8e">B-slot</text>
+  <text x="400" y="514" font-size="7" fill="#8ecf8e">sw=4.2</text>
+  <text x="400" y="522" font-size="7" fill="#8ecf8e">sd=12↑</text>
+
+  <!-- K-slot dimensions -->
+  <text x="362" y="432" font-size="7" fill="#8ecf8e">K-slot sd=12→</text>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       VIEW 3: TOP VIEW  (x-z plane, looking down from above, y→page)
+       Scale: 1.8 px/mm   z→right, x→down (front=top in this view)
+       Origin SVG: (660, 90)   → z=0,x=0 maps to SVG (660, 90)
+       svg_x_svg = 660 + z*1.8    svg_y_svg = 90 + x*1.8
+       z runs left-right, x runs top (front=0) to bottom (rear=80)
+  ══════════════════════════════════════════════════════════════ -->
+
+  <text x="660" y="58" font-size="12" font-weight="bold" fill="#8ecf8e">TOP VIEW (x-z plane at y=50 ≈ y_K)</text>
+  <text x="660" y="70" font-size="9" fill="#6a5a4a">Looking down in −y direction · Scale 1.8px/mm · shows K1 joint geometry</text>
+
+  <!-- Axes -->
+  <line x1="654" y1="84" x2="850" y2="84" stroke="#444" stroke-width="0.7"/>
+  <text x="852" y="87" font-size="9" fill="#666">z</text>
+  <line x1="654" y1="84" x2="654" y2="240" stroke="#444" stroke-width="0.7"/>
+  <text x="648" y="244" font-size="9" fill="#666">x</text>
+  <text x="654" y="250" font-size="7" fill="#666">(front=top)</text>
+
+  <!-- S1 in top view: z∈[0,4]→SVG x∈[660,667.2], x∈[0,80]→SVG y∈[90,234] -->
+  <rect x="660" y="90" width="7.2" height="144" fill="#b8864e" fill-opacity="0.35" stroke="#c8a96e" stroke-width="1.4"/>
+  <text x="655" y="165" text-anchor="end" font-size="8" fill="#c8a96e">S1</text>
+
+  <!-- S2 in top view: z∈[67,71]→SVG x∈[780.6,787.8], x∈[0,80]→SVG y∈[90,234] -->
+  <rect x="780.6" y="90" width="7.2" height="144" fill="#b8864e" fill-opacity="0.35" stroke="#c8a96e" stroke-width="1.4"/>
+  <text x="793" y="165" font-size="8" fill="#c8a96e">S2</text>
+
+  <!-- K1 in top view: z∈[0,71]→SVG x∈[660,787.8], x∈[0,24]→SVG y∈[90,133.2] (K1 depth H_r=24) -->
+  <!-- K1 body at y∈[48,52] in 3D → K1 is thin in y, seen from above as a horizontal slab
+       Top view cuts through K1: K1 extends x∈[0,24], z∈[0,71], at y=50
+       Show K1 as shaded rectangle in top view -->
+  <rect x="660" y="90" width="127.8" height="43.2" fill="#8ecf8e" fill-opacity="0.18" stroke="#8ecf8e" stroke-width="1.2"/>
+  <text x="720" y="115" text-anchor="middle" font-size="10" fill="#8ecf8e">K1 (H_r=24 deep in x)</text>
+
+  <!-- K1 slots in top view: left slot z∈[0,4.2]→SVG x∈[660,667.6], x∈[12,24]→SVG y∈[111.6,133.2]
+       Right slot: z∈[66.8,71]→SVG x∈[780.2,787.8], same y range -->
+  <!-- Left slot -->
+  <rect x="660" y="111.6" width="7.6" height="21.6" fill="#1a1612" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+  <!-- Right slot -->
+  <rect x="780.2" y="111.6" width="7.6" height="21.6" fill="#1a1612" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- S1 K-slot in top view: z∈[0,4]→SVG x∈[660,667.2], x∈[0,12]→SVG y∈[90,111.6] — already S1 material, slot is open portion
+       The K-slot opens from x=0 (top in this view), depth 12 inward
+       Show as cleared region within S1 at y∈[90,111.6] -->
+  <rect x="660" y="90" width="7.2" height="21.6" fill="#1a1612" fill-opacity="0.7" stroke="#8ecf8e" stroke-width="0.8" stroke-dasharray="2,2"/>
+  <!-- S2 K-slot -->
+  <rect x="780.6" y="90" width="7.2" height="21.6" fill="#1a1612" fill-opacity="0.7" stroke="#8ecf8e" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+  <!-- K1 insertion arrow (K1 moves in +x, downward in this top view) -->
+  <path d="M 724 76 L 724 92" stroke="#f0c060" stroke-width="1.5" fill="none" marker-end="url(#ya)"/>
+  <text x="726" y="74" font-size="8" fill="#f0c060">K1 slides +x</text>
+  <text x="726" y="84" font-size="8" fill="#f0c060">(from front/top)</text>
+
+  <!-- Joint line at x=12 (sd=12 from rear) → SVG y=90+12*1.8=111.6 -->
+  <line x1="660" y1="111.6" x2="788" y2="111.6" stroke="#f0c060" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text x="792" y="114" font-size="7" fill="#f0c060">joint line x=12</text>
+
+  <!-- Phone in top view: z∈[0,71]→SVG x∈[660,787.8], x≈? the phone is in x-y, top view cuts at y=50
+       Phone in top view appears as a line (the phone is tilted in x-y, but at y=50 it's a cross-section)
+       Phone x at y=50: back face of phone at the angled line x = D - A*y/H = 80 - 46.6*50/100 = 80-23.3=56.7
+       SVG y = 90 + 56.7*1.8 = 90+102.1=192.1
+       Phone cross-section at y=50: a rectangle P_th wide in the thickness direction, z∈[0,71]
+       In top view, phone appears as a horizontal stripe at some x position
+       Actually phone back face crosses x=56.7 at y=50, so show phone as line at SVG y=192.1 -->
+  <line x1="660" y1="192" x2="788" y2="192" stroke="#f0c060" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="793" y="195" font-size="8" fill="#f0c060">phone back (x=56.7 at y=50)</text>
+
+  <!-- Dimensions in top view -->
+  <!-- W_i -->
+  <line x1="667.2" y1="248" x2="780.6" y2="248" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="724" y="258" text-anchor="middle" font-size="9" fill="#aaa">W_i = 63</text>
+
+  <!-- W_r -->
+  <line x1="660" y1="262" x2="787.8" y2="262" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="724" y="272" text-anchor="middle" font-size="9" fill="#aaa">W_r = 71 = W_p</text>
+
+  <!-- H_r depth of K1 -->
+  <line x1="796" y1="90" x2="796" y2="133.2" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="800" y="114" font-size="8" fill="#8ecf8e">H_r=24</text>
+
+  <!-- sd depth -->
+  <line x1="796" y1="111.6" x2="796" y2="133.2" stroke="#8ecf8e" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="800" y="125" font-size="7" fill="#8ecf8e">sd=12</text>
+
+  <!-- Rear (x=0=top) and front (x=D=80=bottom) labels -->
+  <text x="656" y="90" text-anchor="end" font-size="8" fill="#888">x=0 (rear)</text>
+  <text x="656" y="234" text-anchor="end" font-size="8" fill="#888">x=80 (front)</text>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       JOINT DETAIL PANEL — B1 cross-lap (bottom-left)
+  ══════════════════════════════════════════════════════════════ -->
+  <text x="660" y="315" font-size="11" font-weight="bold" fill="#c8a96e">B1 Cross-Lap Joint Detail (y-direction section at x=x_B=40)</text>
+
+  <!-- Scale: 4px/mm for joint detail
+       Show S panel (vertical, x-direction, t=4mm wide) and B1 (vertical, z-direction)
+       S-slot opens downward (−y), B1-slot opens upward (+y)
+       Side-by-side: show before engagement and after
+  -->
+  <!-- BEFORE label -->
+  <text x="662" y="332" font-size="9" fill="#888">Before engagement</text>
+
+  <!-- S panel edge-on (t=4mm in x, tall in y, slot opens down):
+       Scale 4px/mm: t=4→16px, H_r=24→96px, sd=12→48px
+       S at SVG x∈[670,686] (t=16px), y∈[340, 436] (H_r region: show bottom 24mm)
+       Full S is taller; show bottom portion. -->
+  <rect x="670" y="340" width="16" height="96" fill="#b8864e" fill-opacity="0.3" stroke="#c8a96e" stroke-width="1.3"/>
+  <!-- S B-slot cut from bottom (y=436 in SVG): width sw=4.2→16.8px centred in S, depth sd=12→48px -->
+  <!-- But sw=4.2mm is in x (front-back); S is 4mm in x. The slot cuts through S's full x-extent (sw > t → slot goes all the way through).
+       Show slot as cut-out at the bottom of S: width≈t (full width), depth=48px -->
+  <rect x="670" y="388" width="16" height="48" fill="#1a1612" stroke="#8ecf8e" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="678" y="358" text-anchor="middle" font-size="7" fill="#c8a96e">S</text>
+  <text x="694" y="430" font-size="7" fill="#8ecf8e">sd=12↓</text>
+  <text x="694" y="440" font-size="7" fill="#8ecf8e">(from bottom)</text>
+
+  <!-- B1 edge-on (sw=4.2mm in z, H_r=24→96px tall, slot opens up):
+       B1 at SVG x∈[720,736] (representing sw=4.2mm → show as 16px for clarity), y∈[340,436]
+       B1-slot from top (y=340): depth sd=12→48px -->
+  <rect x="720" y="340" width="16" height="96" fill="#b8864e" fill-opacity="0.3" stroke="#8ecf8e" stroke-width="1.3"/>
+  <rect x="720" y="340" width="16" height="48" fill="#1a1612" stroke="#8ecf8e" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <text x="728" y="395" text-anchor="middle" font-size="7" fill="#8ecf8e">B1</text>
+  <text x="738" y="358" font-size="7" fill="#8ecf8e">sd=12↑</text>
+  <text x="738" y="368" font-size="7" fill="#8ecf8e">(from top)</text>
+
+  <!-- H_r label -->
+  <line x1="662" y1="340" x2="662" y2="436" stroke="#888" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="658" y="393" text-anchor="end" font-size="7" fill="#aaa">H_r=24</text>
+
+  <!-- Bottom aligned marker -->
+  <line x1="665" y1="436" x2="745" y2="436" stroke="#555" stroke-width="0.6" stroke-dasharray="4,3"/>
+  <text x="748" y="439" font-size="7" fill="#555">y=0 (table)</text>
+
+  <!-- AFTER label -->
+  <text x="790" y="332" font-size="9" fill="#888">After engagement (assembled)</text>
+
+  <!-- Assembled: S and B1 locked. S at x∈[800,816], B1 at x∈[800,816] (same slot region)
+       Show S with B1 slot filled by S material and vice versa. -->
+  <!-- S upper half (above joint line) -->
+  <rect x="800" y="340" width="16" height="48" fill="#b8864e" fill-opacity="0.4" stroke="#c8a96e" stroke-width="1.3"/>
+  <!-- B1 lower half (below joint line) -->
+  <rect x="800" y="388" width="16" height="48" fill="#b8864e" fill-opacity="0.3" stroke="#8ecf8e" stroke-width="1.3"/>
+  <!-- Joint line -->
+  <line x1="796" y1="388" x2="824" y2="388" stroke="#f0c060" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="826" y="391" font-size="7" fill="#f0c060">joint y=12</text>
+
+  <!-- web labels -->
+  <line x1="826" y1="340" x2="826" y2="388" stroke="#8ecf8e" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="830" y="368" font-size="7" fill="#8ecf8e">S web=12≥mw✓</text>
+  <line x1="826" y1="388" x2="826" y2="436" stroke="#f0c060" stroke-width="0.7" marker-start="url(#da-r)" marker-end="url(#da)"/>
+  <text x="830" y="416" font-size="7" fill="#f0c060">B1 web=12≥mw✓</text>
+
+  <text x="800" y="358" text-anchor="middle" font-size="7" fill="#c8a96e">S</text>
+  <text x="800" y="415" text-anchor="middle" font-size="7" fill="#8ecf8e">B1</text>
+
+  <!-- Table line -->
+  <line x1="790" y1="436" x2="845" y2="436" stroke="#555" stroke-width="0.6" stroke-dasharray="4,3"/>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       OPEN QUESTIONS / LEGEND
+  ══════════════════════════════════════════════════════════════ -->
+  <g transform="translate(340,580)">
+    <rect x="0" y="0" width="620" height="215" rx="5" fill="#120f0c" stroke="#3a3028" stroke-width="1"/>
+    <text x="310" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#c8a96e">Geometry Check Results</text>
+
+    <text x="10" y="36" font-size="10" font-weight="bold" fill="#8ecf8e">CONFIRMED ✓</text>
+    <text x="10" y="50" font-size="9" fill="#bbb">1. Side-panel 6-vertex outline is consistent; V1/V3/V4 collinear. Lip surface at y=L, depth=A·L/H=4.66mm.</text>
+    <text x="10" y="63" font-size="9" fill="#bbb">2. Cross-lap slot depth sd=H_r/2=12; web=12≥mw=10 in both B1 and K1 joints. ✓</text>
+    <text x="10" y="76" font-size="9" fill="#bbb">3. B1 assembly path: B1 descends in −y; slots clear; no obstruction from uncut material. ✓</text>
+    <text x="10" y="89" font-size="9" fill="#bbb">4. K1 assembly path: K1 slides in +x from rear; clears B1 (y∈[48,52] vs B1 y∈[0,24]). ✓</text>
+    <text x="10" y="102" font-size="9" fill="#bbb">5. Phone cross-section (rotated rectangle) does not intersect panel material. ✓</text>
+    <text x="10" y="115" font-size="9" fill="#bbb">6. W_r derivation corrected: W_r = W_i + 2t = W_p (at nominal). ✓</text>
+
+    <line x1="10" y1="122" x2="610" y2="122" stroke="#3a3028" stroke-width="0.7"/>
+    <text x="10" y="136" font-size="10" font-weight="bold" fill="#f06060">CONTRADICTIONS FOUND ⚠</text>
+    <text x="10" y="150" font-size="9" fill="#f0a080">C-1: Spacing rule was W_i ≥ W_p+2·P_mg (phone between panels). Correct: W_i = W_p − 2t (phone wider than gap, rests on panel tops).</text>
+    <text x="10" y="163" font-size="9" fill="#f0a080">C-2: Constraint L ≥ P_th was wrong. Lip front face never contacts phone face at θ&gt;0°. Phone rests at point contact P_bb=V3 only. L is free (&gt;0).</text>
+    <text x="10" y="176" font-size="9" fill="#f0a080">C-3: B1 slot orientation was ambiguous. Clarified: B1 slots sw-wide in z; S slots sw-wide in x. Distinct slot planes for perpendicular parts.</text>
+
+    <line x1="10" y1="183" x2="610" y2="183" stroke="#3a3028" stroke-width="0.7"/>
+    <text x="10" y="197" font-size="10" font-weight="bold" fill="#f0c060">UNRESOLVED (physical testing required) →</text>
+    <text x="10" y="210" font-size="9" fill="#aaa">Point contact adequacy · Lateral phone retention · t=4mm bearing width · B1 two-panel simultaneous alignment · Friction-fit stability</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="500" y="808" text-anchor="middle" font-size="8" fill="#3a3028" font-style="italic">
+    All numerical checks are geometric only. No physical testing has been performed. See docs/assembly-check.md for full derivations.
+  </text>
+
+</svg>

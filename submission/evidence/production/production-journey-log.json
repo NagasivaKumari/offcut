@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-12-03T14:25:23.972Z",
+  "base": "http://localhost:3000",
+  "steps": [
+    {
+      "name": "plan-1-divider-on-original",
+      "ms": 251
+    },
+    {
+      "name": "downloaded-sheet",
+      "file": "offcut_PLN-11f7ca67761fb5_Pen-and-brush-cross-divider_on-SCR-PGYM8V-1_sheet1.svg"
+    },
+    {
+      "name": "plan-2-stand-on-saved-remnant",
+      "ms": 889
+    },
+    {
+      "name": "plan-3-divider-on-remnant-of-remnant",
+      "ms": 2428
+    },
+    {
+      "name": "ledger",
+      "remnant_ids": 3
+    },
+    {
+      "name": "plan-two-products-all-orders",
+      "ms": 1378
+    }
+  ],
+  "console_errors": [],
+  "finished_utc": "2026-12-03T14:25:41.137Z"
+}

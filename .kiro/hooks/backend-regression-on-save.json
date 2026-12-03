@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Backend and geometry regression on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the fabrication, backend and geometry_check suites when a Python file under those folders is saved. Measured 125-275 s (999 passed, 48 skipped; 275 s while other suites ran), so the timeout is 420 s.",
+      "matcher": "(fabrication|backend|geometry_check)[/\\\\].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "python -m pytest fabrication/test_parts.py fabrication/test_integration.py backend/tests geometry_check/test_geometry.py -q -x",
+        "timeout": 420
+      }
+    }
+  ]
+}

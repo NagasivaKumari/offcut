@@ -1,0 +1,450 @@
+{
+  "note": "Demo scenario written during Offcut development with the Kiro coding assistant. The proposals were not produced by Offcut's engine, and no AI service is called from the app. Two of them are deliberately infeasible and say so in their names.",
+  "origin_note": "Sample proposals written during Offcut development with the Kiro coding assistant. Not produced by Offcut's engine; no AI service is called from the app.",
+  "inventory_label": "Demo inventory (sample data, not your scraps)",
+  "deliberately_infeasible": [
+    "Tight-slot cross (deliberately infeasible)",
+    "Unslotted cross (deliberately infeasible)"
+  ],
+  "materials": [
+    {
+      "id": "demo-box",
+      "name": "Moving-box cardboard",
+      "category": "corrugated_cardboard",
+      "length_mm": 420,
+      "width_mm": 297,
+      "thickness_mm": 4.0,
+      "quantity": 1
+    },
+    {
+      "id": "demo-lids",
+      "name": "Shoebox lids",
+      "category": "cardboard",
+      "length_mm": 200,
+      "width_mm": 150,
+      "thickness_mm": 4.0,
+      "quantity": 2
+    },
+    {
+      "id": "demo-ply",
+      "name": "Plywood offcut",
+      "category": "plywood",
+      "length_mm": 300,
+      "width_mm": 200,
+      "thickness_mm": 6.0,
+      "quantity": 1
+    }
+  ],
+  "proposals": [
+    {
+      "schema": "flat-sheet/1",
+      "name": "Drawer divider grid",
+      "summary": "Two long and three short strips that interlock into a 2 x 3 egg-crate grid for a drawer.",
+      "rationale": "Sample written during development with the Kiro coding assistant. Half-lap slots, each half the strip height, so the strips sit flush.",
+      "thickness_mm": 4.0,
+      "parts": [
+        {
+          "id": "LONG",
+          "label": "Long strip",
+          "quantity": 2,
+          "width_mm": 200,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 20,
+              "edge": "top",
+              "width_mm": 4.2,
+              "depth_mm": 20
+            },
+            {
+              "x_mm": 100,
+              "edge": "top",
+              "width_mm": 4.2,
+              "depth_mm": 20
+            },
+            {
+              "x_mm": 180,
+              "edge": "top",
+              "width_mm": 4.2,
+              "depth_mm": 20
+            }
+          ]
+        },
+        {
+          "id": "SHORT",
+          "label": "Short strip",
+          "quantity": 3,
+          "width_mm": 130,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 15,
+              "edge": "bottom",
+              "width_mm": 4.2,
+              "depth_mm": 20
+            },
+            {
+              "x_mm": 115,
+              "edge": "bottom",
+              "width_mm": 4.2,
+              "depth_mm": 20
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "LONG#1",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 13
+        },
+        {
+          "instance": "LONG#2",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 113
+        },
+        {
+          "instance": "SHORT#1",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 18
+        },
+        {
+          "instance": "SHORT#2",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 98
+        },
+        {
+          "instance": "SHORT#3",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 178
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Pen and brush cross divider",
+      "summary": "A small cross divider that splits a pot or box into four.",
+      "rationale": "Sample written during development with the Kiro coding assistant. Small enough for the 200 x 150 mm cardboard pieces.",
+      "thickness_mm": 4.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 120,
+          "height_mm": 50,
+          "slots": [
+            {
+              "x_mm": 60.0,
+              "edge": "top",
+              "width_mm": 4.2,
+              "depth_mm": 25.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 120,
+          "height_mm": 50,
+          "slots": [
+            {
+              "x_mm": 60.0,
+              "edge": "bottom",
+              "width_mm": 4.2,
+              "depth_mm": 25.0
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 58.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 58.0
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Shelf riser cross (6 mm plywood)",
+      "summary": "A sturdy cross riser for a shelf, sized for 6 mm board.",
+      "rationale": "Sample written during development with the Kiro coding assistant. Needs the 6 mm plywood piece; the 4 mm cardboard is too thin for these slots.",
+      "thickness_mm": 6.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 160,
+          "height_mm": 60,
+          "slots": [
+            {
+              "x_mm": 80.0,
+              "edge": "top",
+              "width_mm": 6.2,
+              "depth_mm": 30.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 160,
+          "height_mm": 60,
+          "slots": [
+            {
+              "x_mm": 80.0,
+              "edge": "bottom",
+              "width_mm": 6.2,
+              "depth_mm": 30.0
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 77.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 77.0
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Bookend cross (3 mm board)",
+      "summary": "A cross bookend designed for 3 mm board.",
+      "rationale": "Sample written during development with the Kiro coding assistant. The demo inventory holds no 3 mm material, so the engine should refuse it.",
+      "thickness_mm": 3.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 120,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 60.0,
+              "edge": "top",
+              "width_mm": 3.2,
+              "depth_mm": 20.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 120,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 60.0,
+              "edge": "bottom",
+              "width_mm": 3.2,
+              "depth_mm": 20.0
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 58.5
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 58.5
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Long planter cross (480 mm)",
+      "summary": "A long cross divider for a planter box.",
+      "rationale": "Sample written during development with the Kiro coding assistant. Each strip is 480 mm long, longer than any piece in the demo inventory.",
+      "thickness_mm": 4.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 480,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 240.0,
+              "edge": "top",
+              "width_mm": 4.2,
+              "depth_mm": 20.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 480,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 240.0,
+              "edge": "bottom",
+              "width_mm": 4.2,
+              "depth_mm": 20.0
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 238.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 238.0
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Tight-slot cross (deliberately infeasible)",
+      "summary": "A cross whose slots are narrower than the material.",
+      "rationale": "DELIBERATELY INFEASIBLE sample, written to show a rejection with numbers. Slots are 3 mm wide for 4 mm material.",
+      "thickness_mm": 4.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 100,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 50.0,
+              "edge": "top",
+              "width_mm": 3.0,
+              "depth_mm": 20.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 100,
+          "height_mm": 40,
+          "slots": [
+            {
+              "x_mm": 50.0,
+              "edge": "bottom",
+              "width_mm": 3.0,
+              "depth_mm": 20.0
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 48.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 48.0
+        }
+      ]
+    },
+    {
+      "schema": "flat-sheet/1",
+      "name": "Unslotted cross (deliberately infeasible)",
+      "summary": "Two strips that pass through each other with no slots.",
+      "rationale": "DELIBERATELY INFEASIBLE sample, written to show a collision. The strips share volume where they cross.",
+      "thickness_mm": 4.0,
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot from top)",
+          "quantity": 1,
+          "width_mm": 100,
+          "height_mm": 40,
+          "slots": []
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot from bottom)",
+          "quantity": 1,
+          "width_mm": 100,
+          "height_mm": 40,
+          "slots": []
+        }
+      ],
+      "placements": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 48.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 48.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Frontend type check on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the TypeScript compiler without emit when a frontend .ts or .tsx file is saved. Uses node directly because npm is broken on this machine.",
+      "matcher": "frontend[/\\\\](app|components|lib)[/\\\\].*\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "node frontend/node_modules/typescript/bin/tsc --noEmit -p frontend",
+        "timeout": 120
+      }
+    }
+  ]
+}

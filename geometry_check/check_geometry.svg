@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" font-family="monospace" font-size="10">
+<rect width="900" height="580" fill="#18140f"/>
+<text x="10" y="18" font-size="11" fill="#c8a96e">OFFCUT geometry check — side-panel x-y cross-section (x=0 rear, x=D front)</text>
+<text x="10" y="32" font-size="9" fill="#6a5a4a" font-style="italic">Geometric check only. No physical validation. Scale 3.5px/mm.</text>
+<polygon points="50.0,420.0 330.0,420.0 330.0,385.0 313.7,385.0 166.8,70.0 50.0,70.0" fill="#b8864e" fill-opacity="0.22" stroke="#c8a96e" stroke-width="1.5"/>
+<rect x="182.7" y="378.0" width="14.7" height="42.0" fill="#18140f" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="50.0" y="237.7" width="42.0" height="14.7" fill="#18140f" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+<!-- B1 material at x=[38.0,42.0], y=[0,24.0] -->
+<rect x="183.0" y="336.0" width="14.0" height="84.0" fill="#4ecf8e" fill-opacity="0.25" stroke="#8ecf8e" stroke-width="1.2"/>
+<rect x="183.0" y="336.0" width="14.0" height="42.0" fill="#18140f" stroke="#8ecf8e" stroke-width="0.8" stroke-dasharray="2,2"/>
+<!-- K1 at x=[0,24.0], y=[48.0,52.0] -->
+<rect x="50.0" y="238.0" width="84.0" height="14.0" fill="#cf8e4e" fill-opacity="0.35" stroke="#cfae6e" stroke-width="1.2"/>
+<polygon points="313.7,385.0 342.2,371.7 120.4,-104.1 91.8,-90.8" fill="#4060a0" fill-opacity="0.30" stroke="#8ab0e0" stroke-width="1.5" stroke-dasharray="5,3"/>
+<circle cx="313.7" cy="385.0" r="4" fill="#f0c060"/>
+<line x1="330.0" y1="420.0" x2="330.0" y2="385.0" stroke="#e08040" stroke-width="2.5"/>
+<line x1="330.0" y1="385.0" x2="313.7" y2="385.0" stroke="#e08040" stroke-width="2.5"/>
+<text x="53.0" y="417.0" font-size="9" fill="#888">V0(0.0,0.0)</text>
+<text x="333.0" y="417.0" font-size="9" fill="#888">V1(80.0,0.0)</text>
+<text x="333.0" y="382.0" font-size="9" fill="#888">V2(80.0,10.0)</text>
+<text x="316.7" y="382.0" font-size="9" fill="#888">V3(75.3,10.0)</text>
+<text x="169.8" y="67.0" font-size="9" fill="#888">V4(33.4,100.0)</text>
+<text x="53.0" y="67.0" font-size="9" fill="#888">V5(0.0,100.0)</text>
+<text x="317.7" y="385.0" font-size="9" fill="#8ab0e0">P_bb(75.34,10.00)</text>
+<text x="346.2" y="371.7" font-size="9" fill="#8ab0e0">P_bf(83.49,13.80)</text>
+<text x="95.8" y="-90.8" font-size="9" fill="#8ab0e0">P_tb(11.94,145.95)</text>
+<text x="124.4" y="-104.1" font-size="9" fill="#8ab0e0">P_tf(20.10,149.75)</text>
+<line x1="50.0" y1="420.0" x2="382.5" y2="420.0" stroke="#444" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="384.5" y="423.0" font-size="9" fill="#444">y=0</text>
+<line x1="50.0" y1="420.0" x2="347.5" y2="420.0" stroke="#555" stroke-width="0.6"/>
+<text x="349.5" y="423.0" font-size="9" fill="#555">x→front</text>
+<line x1="50.0" y1="420.0" x2="50.0" y2="52.5" stroke="#555" stroke-width="0.6"/>
+<text x="44.0" y="50.5" font-size="9" fill="#555">y↑</text>
+<text x="190.0" y="448.0" text-anchor="middle" font-size="8" fill="#8ecf8e">B-slot sw=4.2 in x, sd=12.0 in y</text>
+<text x="8.0" y="245.0" text-anchor="end" font-size="8" fill="#8ecf8e">K-slot sd=12.0 in x</text>
+<text x="190.0" y="315.0" text-anchor="middle" font-size="8" fill="#8ecf8e">B1 mat=[38.0,42.0] slot accepts [37.9,42.1]</text>
+<line x1="318.7" y1="380.0" x2="363.7" y2="360.0" stroke="#f0c060" stroke-width="0.8"/>
+<text x="365.7" y="359.0" font-size="9" fill="#f0c060">P_bb=V3: point contact (geometric)</text>
+<line x1="342.2" y1="371.7" x2="330.0" y2="385.0" stroke="#f06060" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="340.1" y="378.3" font-size="8" fill="#f06060">P_bf clears lip top by 3.80mm</text>
+<rect x="575" y="45" width="310" height="138" fill="#100d09" stroke="#3a3028" stroke-width="1" rx="4"/>
+<line x1="580" y1="60" x2="600" y2="60" stroke="#c8a96e" stroke-width="1.5" />
+<text x="605" y="64" font-size="9" fill="#aaa">Side panel outline</text>
+<line x1="580" y1="76" x2="600" y2="76" stroke="#8ecf8e" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="605" y="80" font-size="9" fill="#aaa">Slot cutouts (B-slot, K-slot)</text>
+<line x1="580" y1="92" x2="600" y2="92" stroke="#8ecf8e" stroke-width="1.2" />
+<text x="605" y="96" font-size="9" fill="#aaa">B1 assembled cross-section</text>
+<line x1="580" y1="108" x2="600" y2="108" stroke="#cfae6e" stroke-width="1.2" />
+<text x="605" y="112" font-size="9" fill="#aaa">K1 assembled cross-section</text>
+<line x1="580" y1="124" x2="600" y2="124" stroke="#8ab0e0" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="605" y="128" font-size="9" fill="#aaa">Phone cross-section</text>
+<line x1="580" y1="140" x2="600" y2="140" stroke="#e08040" stroke-width="2.5" />
+<text x="605" y="144" font-size="9" fill="#aaa">Cradle lip surfaces</text>
+<line x1="580" y1="156" x2="600" y2="156" stroke="#f0c060" stroke-width="0" />
+<circle cx="590" cy="156" r="3" fill="#f0c060"/>
+<text x="605" y="160" font-size="9" fill="#aaa">Contact point P_bb (●)</text>
+<line x1="580" y1="172" x2="600" y2="172" stroke="#f06060" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="605" y="176" font-size="9" fill="#aaa">Lip-front gap (no contact)</text>
+</svg>

@@ -1,0 +1,37 @@
+{
+  "generated_utc": "2026-12-01T11:57:01Z",
+  "design_id": "imported:94845234a86d0239",
+  "stage": "layout_verified",
+  "stage_label": "Layout verified",
+  "stage_meaning": "The cut layout is validated, no two assembled pieces share volume, and they form one connected object. Joint engagement and fit of the intended object are not checked, and strength is never assessed.",
+  "checks_not_run": [
+    "C6 Joint engagement: Joint engagement is not implemented yet (planned).",
+    "C8 Functional fit: Functional fit is not implemented yet (planned)."
+  ],
+  "proposal": {
+    "file": "proposal.json",
+    "sha256": "eb98cba1037d5bbd9c12576ef697917af68323e36008b4e9b9141319b2ed01c2",
+    "source": "imported",
+    "authorship": "Written during development with the Kiro coding assistant. Not produced by Offcut's engine, and no AI service was called."
+  },
+  "inventory": {
+    "file": "inventory.json",
+    "sha256": "ad2a27f4307e825a0196eb7ec68d462dbd7ce25ba70092da81674b28b567397f"
+  },
+  "settings": {
+    "clearance_mm": 3,
+    "edge_margin_mm": 5,
+    "rotations": [
+      0,
+      90,
+      180,
+      270
+    ]
+  },
+  "cutting_sheet": {
+    "file": "cutting-sheet.svg",
+    "sha256": "c4ca081ba19dac1ae7feff5c27c143d2fb5eb985dea5aef4a5d1d12f13217d88",
+    "generated_by": "Offcut engine, POST /api/v2/sheet.svg (validated layout only)"
+  },
+  "physical_status": "NOT BUILT. See physical-test-log.md."
+}

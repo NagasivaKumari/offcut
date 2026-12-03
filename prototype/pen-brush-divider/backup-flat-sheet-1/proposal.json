@@ -1,0 +1,55 @@
+{
+  "schema": "flat-sheet/1",
+  "name": "Pen and brush cross divider",
+  "summary": "A small cross divider that splits a pot or box into four.",
+  "rationale": "Sample written during development with the Kiro coding assistant. Small enough for the 200 x 150 mm cardboard pieces.",
+  "thickness_mm": 4.0,
+  "parts": [
+    {
+      "id": "PANEL_A",
+      "label": "Panel A (slot from top)",
+      "quantity": 1,
+      "width_mm": 120,
+      "height_mm": 50,
+      "slots": [
+        {
+          "x_mm": 60.0,
+          "edge": "top",
+          "width_mm": 4.2,
+          "depth_mm": 25.0
+        }
+      ]
+    },
+    {
+      "id": "PANEL_B",
+      "label": "Panel B (slot from bottom)",
+      "quantity": 1,
+      "width_mm": 120,
+      "height_mm": 50,
+      "slots": [
+        {
+          "x_mm": 60.0,
+          "edge": "bottom",
+          "width_mm": 4.2,
+          "depth_mm": 25.0
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "instance": "PANEL_A",
+      "u_axis": "x",
+      "v_axis": "y",
+      "n_axis": "z",
+      "n_offset_mm": 58.0
+    },
+    {
+      "instance": "PANEL_B",
+      "u_axis": "z",
+      "v_axis": "y",
+      "n_axis": "x",
+      "n_offset_mm": 58.0
+    }
+  ]
+}

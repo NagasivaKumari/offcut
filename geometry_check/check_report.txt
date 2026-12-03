@@ -1,0 +1,148 @@
+OFFCUT GEOMETRY CHECK — WORKED EXAMPLE
+Coordinate system: x=0 at rear, x=D=80 at front; y=0 at table.
+Physical validation: NONE. No prototype. No stability inference.
+──────────────────────────────────────────────────────────────────────
+PARAMETERS
+  t=4.0  c=0.2  sw=4.2  sd=12.0  θ=25.0°
+  H=100.0  D=80.0  H_r=24.0  L=10.0
+  W_p=71.0  P_th=9.0  W_i=63.0  W_r=71.0
+  x_B=40.0  y_K=50.0  A=46.631  A_L=4.663
+  B1 material x-span: [38.0, 42.0]  (thickness t=4.0)
+  S B-slot x-span:    [37.9, 42.1]  (slot width sw=4.2)
+──────────────────────────────────────────────────────────────────────
+COLLINEARITY CHECK (V1, V3, V4)
+  Cross-product of (V3-V1)×(V4-V1) = -0.00000000
+  PASS: collinear within 1e-6
+──────────────────────────────────────────────────────────────────────
+SIDE-PANEL POLYGON VERTICES (component-local, x=0 rear)
+  V0 = (0.0000, 0.0000)
+  V1 = (80.0000, 0.0000)
+  V2 = (80.0000, 10.0000)
+  V3 = (75.3369, 10.0000)
+  V4 = (33.3692, 100.0000)
+  V5 = (0.0000, 100.0000)
+  B-slot: x∈[37.9,42.1]  y∈[0.0,12.0]  (opens from y=0)
+  K-slot: x∈[0.0,12.0]  y∈[47.90,52.10]  (opens from x=0)
+──────────────────────────────────────────────────────────────────────
+PHONE CROSS-SECTION CORNERS (x-y side view, mm)
+  P_bb = (75.3369, 10.0000)
+  P_bf = (83.4937, 13.8036)
+  P_tb = (11.9442, 145.9462)
+  P_tf = (20.1010, 149.7497)
+  face_dir  = (-0.4226, 0.9063)
+  thick_dir = (0.9063, 0.4226)
+  P_bf.y = 13.8036;  lip top at y=L=10.0
+  P_bf clears lip top by 3.8036 mm
+  Lip front face (x=80.0, y∈[0,10.0]) does NOT contact P_bf
+──────────────────────────────────────────────────────────────────────
+CONTACT SURFACES (geometric; no friction inference)
+  1. P_bb=V3=(75.34,10.00): point contact on lip surface.
+     Geometric block against downward motion along angled face.
+  2. Phone back face on angled panel edge: geometric block into panel.
+  3. Lip front face (x=80.0, y∈[0,10.0]): NO contact with phone.
+     Forward sliding (increasing x) is NOT geometrically blocked.
+     Resistance to forward sliding is force-balance / friction dependent.
+──────────────────────────────────────────────────────────────────────
+LATERAL CONTACT (z-direction, front view)
+  Phone z-span: [0.0, 71.0]
+  S1 z-span:    [0.0, 4.0]
+  S2 z-span:    [67.0, 71.0]
+  S1 contact interval: (0.0, 4.0)  width = 4.0 mm
+  S2 contact interval: (67.0, 71.0)  width = 4.0 mm
+  Contact width capped at t=4.0 mm per side.
+  Contact width = t at nominal (phone flush with outer faces). This is a bearing surface check only. No friction or stability inference is made.
+──────────────────────────────────────────────────────────────────────
+ASSEMBLED SOLID INTERSECTION CHECKS
+  (positive-area = COLLISION; boundary-only or none = no collision at sample)
+
+  Pair: B1 ∩ S1
+    z= 0.50  area=   0.0000  BOUNDARY    S1 z-range [0,4]; B1 slot should clear S1 bottom edge
+
+  Pair: K1 ∩ S1
+    z= 0.50  area=   0.0000  BOUNDARY    K1 slot should clear S1 rear-edge K-slot
+
+  Pair: B1 ∩ S1
+    z= 2.00  area=   0.0000  BOUNDARY    S1 z-range [0,4]; B1 slot should clear S1 bottom edge
+
+  Pair: K1 ∩ S1
+    z= 2.00  area=   0.0000  BOUNDARY    K1 slot should clear S1 rear-edge K-slot
+
+  Pair: B1 ∩ K1
+    z= 2.00  area=   0.0000  clear       y-gap between B1[0,24] and K1[48,52] = 0.0 mm
+
+  Pair: B1 ∩ S1
+    z= 2.00  area=   0.0000  BOUNDARY    S1 z-range [0,4]; B1 slot should clear S1 bottom edge
+
+  Pair: K1 ∩ S1
+    z= 2.00  area=   0.0000  BOUNDARY    K1 slot should clear S1 rear-edge K-slot
+
+  Pair: B1 ∩ K1
+    z= 2.00  area=   0.0000  clear       y-gap between B1[0,24] and K1[48,52] = 0.0 mm
+
+  Pair: B1 ∩ S1
+    z= 3.90  area=   0.0000  BOUNDARY    S1 z-range [0,4]; B1 slot should clear S1 bottom edge
+
+  Pair: K1 ∩ S1
+    z= 3.90  area=   0.0000  BOUNDARY    K1 slot should clear S1 rear-edge K-slot
+
+  Pair: B1 ∩ K1
+    z=35.50  area=   0.0000  clear       y-gap between B1[0,24] and K1[48,52] = 0.0 mm
+
+  Pair: B1 ∩ S2
+    z=67.10  area=   0.0000  BOUNDARY    S2 z-range [67,71]; B1 slot should clear S2 bottom edge
+
+  Pair: K1 ∩ S2
+    z=67.10  area=   0.0000  BOUNDARY    K1 slot should clear S2 rear-edge K-slot
+
+  Pair: B1 ∩ S2
+    z=69.00  area=   0.0000  BOUNDARY    S2 z-range [67,71]; B1 slot should clear S2 bottom edge
+
+  Pair: K1 ∩ S2
+    z=69.00  area=   0.0000  BOUNDARY    K1 slot should clear S2 rear-edge K-slot
+
+  Pair: B1 ∩ S2
+    z=70.90  area=   0.0000  BOUNDARY    S2 z-range [67,71]; B1 slot should clear S2 bottom edge
+
+  Pair: K1 ∩ S2
+    z=70.90  area=   0.0000  BOUNDARY    K1 slot should clear S2 rear-edge K-slot
+──────────────────────────────────────────────────────────────────────
+B1 INSERTION PATH — FROM ABOVE (−y direction) [SUSPECTED COLLISION]
+  B1 descends from y_bottom=H_r=24 to y_bottom=0.
+  step= 0 y_offset= 24.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=24.0, z≈t/2 (S1 side)
+  step= 0 y_offset= 24.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=24.0, z≈W_r-t/2 (S2 side)
+  step= 1 y_offset= 22.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=22.0, z≈t/2 (S1 side)
+  step= 1 y_offset= 22.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=22.0, z≈W_r-t/2 (S2 side)
+  step= 2 y_offset= 20.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=20.0, z≈t/2 (S1 side)
+  step= 2 y_offset= 20.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=20.0, z≈W_r-t/2 (S2 side)
+  step= 3 y_offset= 18.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=18.0, z≈t/2 (S1 side)
+  step= 3 y_offset= 18.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=18.0, z≈W_r-t/2 (S2 side)
+  step= 4 y_offset= 16.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=16.0, z≈t/2 (S1 side)
+  step= 4 y_offset= 16.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=16.0, z≈W_r-t/2 (S2 side)
+  step= 5 y_offset= 14.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=14.0, z≈t/2 (S1 side)
+  step= 5 y_offset= 14.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=14.0, z≈W_r-t/2 (S2 side)
+  step= 6 y_offset= 12.0  2.0  area=48.0000  *** COLLISION ***  B1 bottom at y=12.0, z≈t/2 (S1 side)
+  step= 6 y_offset= 12.0  69.0  area=48.0000  *** COLLISION ***  B1 bottom at y=12.0, z≈W_r-t/2 (S2 side)
+  step= 7 y_offset= 10.0  2.0  area=40.0000  *** COLLISION ***  B1 bottom at y=10.0, z≈t/2 (S1 side)
+  step= 7 y_offset= 10.0  69.0  area=40.0000  *** COLLISION ***  B1 bottom at y=10.0, z≈W_r-t/2 (S2 side)
+  step= 8 y_offset=  8.0  2.0  area=32.0000  *** COLLISION ***  B1 bottom at y=8.0, z≈t/2 (S1 side)
+  step= 8 y_offset=  8.0  69.0  area=32.0000  *** COLLISION ***  B1 bottom at y=8.0, z≈W_r-t/2 (S2 side)
+  step= 9 y_offset=  6.0  2.0  area=24.0000  *** COLLISION ***  B1 bottom at y=6.0, z≈t/2 (S1 side)
+  step= 9 y_offset=  6.0  69.0  area=24.0000  *** COLLISION ***  B1 bottom at y=6.0, z≈W_r-t/2 (S2 side)
+  step=10 y_offset=  4.0  2.0  area=16.0000  *** COLLISION ***  B1 bottom at y=4.0, z≈t/2 (S1 side)
+  step=10 y_offset=  4.0  69.0  area=16.0000  *** COLLISION ***  B1 bottom at y=4.0, z≈W_r-t/2 (S2 side)
+  step=11 y_offset=  2.0  2.0  area=8.0000  *** COLLISION ***  B1 bottom at y=2.0, z≈t/2 (S1 side)
+  step=11 y_offset=  2.0  69.0  area=8.0000  *** COLLISION ***  B1 bottom at y=2.0, z≈W_r-t/2 (S2 side)
+  NOTE: discrete sampling — collision detected, exact entry point not determined.
+──────────────────────────────────────────────────────────────────────
+B1 INSERTION PATH — FROM BELOW (+y direction) [ALTERNATIVE]
+  B1 rises from y_bottom=−H_r=−24 to y_bottom=0.
+  No collisions detected at sampled positions.
+  NOTE: discrete sampling — does not prove continuous collision-free path.
+──────────────────────────────────────────────────────────────────────
+K1 INSERTION PATH — FROM REAR (+x direction)
+  K1 slides from x_front=0 to x_front=H_r=24.
+  No collisions detected at sampled positions.
+  NOTE: discrete sampling — does not prove continuous collision-free path.
+──────────────────────────────────────────────────────────────────────
+SVG written to: d:/offcut/geometry_check/check_geometry.svg
+──────────────────────────────────────────────────────────────────────

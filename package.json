@@ -1,0 +1,15 @@
+{
+  "name": "offcut",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Material-first design and fabrication: start from the scraps you have, check what fits, and cut it.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs --prod",
+    "test:backend": "python -m pytest fabrication/test_parts.py fabrication/test_integration.py backend/tests geometry_check/test_geometry.py -q"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

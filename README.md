@@ -22,6 +22,24 @@ files for verified layouts, and keeps the leftovers as traceable stock for the n
 Built for Kiroween 2026, Frankenstein category. Submission documents: [`submission/`](submission/README.md).
 Claims with their evidence status: [`submission/CLAIMS_AND_LIMITATIONS.md`](submission/CLAIMS_AND_LIMITATIONS.md).
 
+## The problem
+People who work with sheet material (cardboard, plywood, acrylic) end up with offcuts of odd shapes: an L-shaped
+remnant, a sheet with a hole, a corner that is damaged. Design tools assume a clean rectangle, so the question "what can
+I actually make from what I have, and will it fit?" is answered by guessing. Offcut starts from the material instead:
+**material first, design second, fabrication third.**
+
+## Why this is a Frankenstein
+Four things that are usually separate tools run in one loop, and each one's output is the next one's input:
+
+| Piece | What it does here |
+|---|---|
+| Computational geometry | Shapely polygons for the real outline, holes and damage; exact containment, overlap and clearance |
+| Material intelligence | Category, thickness, grain direction, usable area and where each measurement came from |
+| Digital fabrication output | Full-scale SVG cutting sheets, only for layouts that passed validation |
+| Physical-feasibility validation | An independent checker recomputes every result from its coordinates, and each joint is checked on its own |
+
+The loop closes because a plan's leftover (the remnant) becomes the stock for the next product.
+
 ## What you can do (each item is implemented and tested; see the limits below)
 1. **My Scraps.** Record each piece: category, thickness, quantity and either a rectangle or an **irregular outline** typed
    as points, with **holes**, **damaged regions** and the **flute direction**. Invalid geometry is refused with the reason.
@@ -95,6 +113,20 @@ so the first request can be slow.
 | Browser (Chromium, real engine, real IndexedDB) | `cd frontend && pnpm exec playwright install chromium && node scripts/e2e.mjs` | 66 passed |
 | Mutation checks | `python submission/capture/mutation_check_allocation.py`, `python submission/capture/mutation_check_geometry.py` | last run 2026-12-03: 11 of 11 and 14 of 14 injected faults caught |
 | Independent geometry oracle | `python submission/capture/geometry_oracle.py` | 253 cases; a backend test requires the committed corpus to equal a fresh run |
+
+## How Kiro was used
+Built in **Kiro IDE**. Everything below is committed in [`.kiro/`](.kiro/README.md).
+
+| Kiro feature | What exists in this repository | What it changed |
+|---|---|---|
+| **Specs** | `.kiro/specs/`: 12 folders, each with `requirements.md`, `design.md` and `tasks.md`. `proposal-pipeline/` is the authoritative one | Features were specified first, built, then the specs were updated to say what actually passed. Requirements are marked Implemented, Partial or Not implemented |
+| **Steering** | `.kiro/steering/`: 7 files (5 always loaded, 2 only when editing geometry or frontend files) | `provenance.md` stopped unsupported labels: no "Assembly checked", no "AI-generated" without a recorded provider call, no physical claims without a prototype |
+| **Hooks** | `.kiro/hooks/`: backend regression, frontend tests and type check on save, and a guard that asks for confirmation before edits to `fabrication/parts.py` | Regressions showed up on every save. The guard protects the geometry source of truth |
+| **Custom agent** | `.kiro/agents/claims-auditor.md`, read-only | Checks every public claim against code, tests and evidence. Its pre-submission report found outdated statements about AI, property tests and commit history, which were corrected |
+| **Property-based testing** | Hypothesis in `backend/tests/test_allocation_properties.py` (3 `@given` tests on the allocation engine) | Randomised inputs against the allocation invariants, alongside the independent geometry oracle and mutation checks |
+| **MCP, Kiro powers** | Not used | |
+
+Write-up with failures found and corrected: [`submission/KIRO_USAGE.md`](submission/KIRO_USAGE.md).
 
 ## How it works
 ```

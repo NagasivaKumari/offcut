@@ -79,3 +79,19 @@ Typecheck clean. Vitest **678 passed** (24 files). Backend, fabrication and geom
 
 ## Final pre-commit run (2026-12-03, 23:40 to 23:55 IST)
 Typecheck clean. Vitest **711 passed** (27 files). Backend, fabrication and geometry **999 passed, 48 skipped** (275 s, run alongside Vitest), including 4 new Hypothesis property-based tests in `backend/tests/test_allocation_properties.py`. Playwright **46 passed** (2.1 min). Property tests against injected engine faults (run on the repository before an incident, see below): M1 to M4 caught, M5 survived, M6 not completed. Incident: a fault-injection process was killed while rewriting `backend/offcut/allocation.py`, leaving it empty. It was rebuilt from the session log and verified against the compiled bytecode cache (every code object identical, size identical); the allocation suites then passed. Later fault runs use a temporary copy only.
+
+## 2026-12-04, 23:00 to 23:45 IST (final integration: remnant reuse, multi-piece products, measurement provenance)
+| Suite | Command | Result |
+|---|---|---|
+| Backend, fabrication and geometry | `python -m pytest fabrication/test_parts.py fabrication/test_integration.py backend/tests geometry_check/test_geometry.py -q -p no:cacheprovider` | 1268 passed, 48 skipped in 446.95 s |
+| Frontend unit and component | `cd frontend && pnpm test` | 776 passed (34 files), run twice, the second after the last code change |
+| Type check | `cd frontend && pnpm typecheck` | clean |
+| Production build | `cd frontend && pnpm build` | exit 0, 14 routes; warning only: ESLint is not installed, so the build skips linting |
+| Browser (Chromium, real engine on :8000 started 22:59 IST after the last engine change, real IndexedDB) | `cd frontend && node scripts/e2e.mjs` | 66 passed. Diagnostics: `frontend/test-results/e2e-diagnostics/2026-12-04T17-58-39-078Z-08a33a3f/summary.json` (build_exit 0, playwright_exit 0, result passed) |
+
+Failures found and fixed on the way (none hidden, none re-labelled as flaky):
+- `e2e/discovery-inventories.spec.ts`: a race in the test itself (`.all()` ran before the picker rendered). Fixed by waiting for the first box.
+- `e2e/production.spec.ts`: the remnant payload gained `measurement_source: "derived_from_cut_layout"` (an intended contract addition); the exact-payload assertion now includes it.
+- `e2e/demo-flow.spec.ts`: the second piece's cutting sheet is numbered `sheet2` within the product; the filename assertion was corrected and now also requires the two names to differ.
+- `components/designs/CandidateCard.test.tsx`: the stage label now appears in the card header and in the component table; the assertion is scoped to the header, and a second assertion checks the table shows the same stage.
+- `workflow.spec.ts:299` failed twice on 2026-12-04 at 21:45 because the template is no longer pre-selected in Workspace; the other session updated the spec, and it passed in every later run.

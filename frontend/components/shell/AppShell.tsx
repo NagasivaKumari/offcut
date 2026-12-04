@@ -9,14 +9,13 @@ import { useBackendHealth } from "@/lib/hooks";
 
 type NavItem = { href: string; label: string; icon: IconName };
 
+// The material-first order: your scraps, then AI discovery from them, then checks and the production plan. The fixed template
+// library is a collapsed section on Discover Designs and the original-prototype Workspace; it has no heading of its own.
 const NAV_WORKFLOW: NavItem[] = [
   { href: "/scraps", label: "My Scraps", icon: "layers" },
+  { href: "/designs", label: "Discover Designs", icon: "grid" },
   { href: "/proposals", label: "Check Proposals", icon: "search" },
   { href: "/production", label: "Production Plan", icon: "box" },
-];
-
-const NAV_DESIGNS: NavItem[] = [
-  { href: "/designs", label: "Discover Designs", icon: "grid" },
 ];
 
 const NAV_V1: NavItem[] = [
@@ -32,7 +31,6 @@ const NAV_OTHER: NavItem[] = [
 
 const ALL_NAV: NavItem[] = [
   ...NAV_WORKFLOW,
-  ...NAV_DESIGNS,
   ...NAV_V1,
   ...NAV_OTHER,
 ];
@@ -79,7 +77,6 @@ function NavList({ pathname }: { pathname: string }) {
     <ul className="nav-list">
       {renderGroup(NAV_OTHER.slice(0, 1), "")} {/* Overview (no heading) */}
       {renderGroup(NAV_WORKFLOW, "Material workflow")}
-      {renderGroup(NAV_DESIGNS, "Built-in designs")}
       {renderGroup(NAV_V1, "Original prototype")}
       {renderGroup(NAV_OTHER.slice(1), "System")}
     </ul>

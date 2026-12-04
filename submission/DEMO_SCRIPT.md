@@ -3,8 +3,11 @@
 Rules this video must meet (see `OFFICIAL_RULES_CHECK.md`): under 3 minutes, public on YouTube, shows the project working on
 the device it was built for, no copyrighted music or third-party trademarks.
 
-Every click below is rehearsed by `frontend/e2e/demo-flow.spec.ts` against the real engine in a fresh browser profile
-(passed on 2026-12-04 in the full run of 66 tests). The rehearsal proves the clicks work. It does not time your narration.
+Every click from 0:12 to 2:20 is rehearsed by `frontend/e2e/demo-flow.spec.ts` against the real engine in a fresh browser
+profile (passed on 2026-12-04 in the full run of 66 tests). Some on-screen texts you point at are asserted in other specs
+instead: "Original scrap" and the predicted leftover in `e2e/multi-piece.spec.ts`, the Heuristic badge and the ledger's
+"Derived, not measured" in `e2e/production.spec.ts`. The Overview shots at 0:00 and 2:35 are not rehearsed. The rehearsal
+proves the clicks work. It does not time your narration.
 
 ## Setup (before recording)
 1. `start_servers.bat` (or `node scripts\dev.mjs`). Open http://localhost:3000 in a **fresh browser profile** (empty
@@ -15,13 +18,13 @@ Every click below is rehearsed by `frontend/e2e/demo-flow.spec.ts` against the r
 4. Leave AI discovery off (the default). The video shows honestly that nothing is sent without approval. Do **not** show a
    live AI result unless one was really produced and recorded, and then say "recorded, not live" if you replay it.
 
-## Timeline (about 380 spoken words)
+## Timeline (read the narration aloud once with a timer before recording)
 | Time | Screen and exact actions | Narration |
 |---|---|---|
 | 0:00 | **Overview.** Pause on the tagline. | "Every workshop has offcuts nobody uses, because projects start from a design and then look for material. Offcut starts from the material you already have." |
-| 0:12 | **My Scraps → Add scrap.** "Flap A", Corrugated cardboard, 140 × 70, thickness 4, quantity 1. Save. Repeat for "Flap B". | "Two small flaps of corrugated board. Neither is big enough for much on its own." |
+| 0:12 | **My Scraps → Add scrap.** "Flap A", Corrugated cardboard, material type "Single wall", 140 × 70, thickness 4, quantity 1. Click **Add scrap** in the dialog. Repeat for "Flap B". | "Two small flaps of corrugated board. Neither is big enough for much on its own." |
 | 0:35 | **Discover Designs.** Tick both flaps (each shows "Original scrap"). Click **Prepare discovery**. Point at the engine's report, then at "Exactly what the AI would be told", then at the blocked notice. | "I choose the pieces I have. Offcut reports what it knows: usable area, grain, what is unknown, and that the sizes are typed by me. It shows exactly what an AI model would be told. Live AI is off on this machine, so nothing is sent and no design is invented." |
-| 1:00 | **Check Proposals.** Paste `divider-only.json`, click **Check proposals**, wait for "1 verified". Click **Open layout, assembly and cutting files**. | "A proposal is just data. This one was written with Kiro during development. Offcut compiles it, places it on my real pieces and checks it independently." |
+| 1:00 | **Check Proposals.** Paste `divider-only.json`, click **Check proposals**, wait until the verified counter shows 1. Click **Open layout, assembly and cutting files** on the divider. | "A proposal is just data. This one was written with Kiro during development. Offcut compiles it, places it on my real pieces and checks it independently." |
 | 1:15 | Scroll to **Components and the pieces they are cut from**. Point at the two rows: Panel A on one flap, Panel B on the other; "Joints verified"; the predicted leftover on each piece. | "Neither flap can hold both panels, so the product is cut from two pieces. Each component names its source piece and its position, and a separate validator re-checked every part from the coordinates. The joint passed its own check. Strength and assembly order are not checked." |
 | 1:40 | **Production Plan.** Tick the divider, "Only the order I chose", **Plan production**. Point at "The independent plan check passed" and the **Heuristic** badge. Click both **Cutting sheet (SVG)** buttons. | "The production plan cuts the product from both flaps. An independent checker recomputes the plan, and it is a heuristic, so it never claims the best answer. One full-scale cutting sheet per piece." |
 | 2:05 | Click **Save … remnant(s) and mark 2 piece(s) as cut**. Point at the remnant ledger: "Derived, not measured". | "I save the plan. The leftovers become remnants with their parent chain. Their shape is derived from the plan, not measured." |

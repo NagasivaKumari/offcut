@@ -269,7 +269,9 @@ export default function DiscoveryWorkspace() {
             onSave={() => shown.evaluation && open(shown.evaluation.results[0], true)} />
           {shown.candidates !== null && shown.candidates.length === 0 && (
             <EmptyState icon="search" title="No design to show"
-              message={`${shown.rejection?.message ? `The AI's reason: ${shown.rejection.message} ` : ""}Nothing was fabricated. Try other scraps, add a larger piece, or record a missing thickness.`}
+              message={shown.outcome === "NO_CANDIDATES"
+                ? `${shown.rejection?.message ? `The AI's reason: ${shown.rejection.message} ` : ""}Nothing was fabricated. Try other scraps, add a larger piece, or record a missing thickness.`
+                : `No AI service produced a design, so there is nothing to check (${shown.rejection?.code ?? shown.outcome ?? "no reply"}). Nothing was fabricated. The provider attempts above say what failed; try again in a few minutes.`}
               action={{ label: "My Scraps", href: "/scraps" }} />
           )}
           {shown.candidates !== null && shown.candidates.length > 0 && shown.evaluation && (

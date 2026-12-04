@@ -2,162 +2,177 @@
 
 **Useful designs. Unexpected second lives.**
 
-Offcut is a material-first design and fabrication tool for sheet scrap. You describe the pieces you have, including an
-irregular outline, holes and damage. Offcut checks whether a proposed product fits those exact pieces, can cut one
-product from several pieces of the same material, plans several products on shared stock, produces full-scale cutting
-files for verified layouts, and keeps the leftovers as traceable stock for the next product.
+Offcut turns the sheet scrap you already have into products you can cut. Describe your real pieces, including odd
+outlines, holes and damage. Offcut works out whether a product fits those exact pieces, shows which piece every component
+comes from, gives you full-scale cutting files, and keeps the leftovers as stock for the next product.
 
-> **Status: experimental.** Everything below is geometry and software checks. **No prototype has been built or cut, and
-> nothing here claims strength, stability, slot fit or any physical result.** Allocation is a heuristic and is not
-> claimed optimal. Remnant shapes are derived from the planned cut layout, not measured.
->
-> **AI is optional and off by default.** Discover Designs can ask a free-tier model (Gemini, with Groq as fallback) for
-> product ideas, but only when the engine operator enables it, attests the free tier, and approves the exact request by its
-> hash. Without that, nothing is sent and no design is shown. **No AI-produced design has been verified yet**: the one
-> completed provider call (2026-12-03, development script) was cut off at its token limit, and one live attempt on
-> 2026-12-04 left no reply on record. Every proposal, from any source, is checked by the same deterministic engine; the AI
-> never decides. Sample proposals in this repository were written during development with the Kiro coding assistant. They
-> are not output of the app.
+**Material first, design second, fabrication third.**
 
-Built for Kiroween 2026, Frankenstein category. Submission documents: [`submission/`](submission/README.md).
-Claims with their evidence status: [`submission/CLAIMS_AND_LIMITATIONS.md`](submission/CLAIMS_AND_LIMITATIONS.md).
+| | |
+|---|---|
+| **Hackathon** | Kiroween 2026 · **Category: Frankenstein** |
+| **Demo video** | _YouTube link_ |
+| **Built with** | Kiro IDE · Next.js 15 · React 19 · TypeScript · Python 3.12 · Starlette · Shapely |
+| **License** | [MIT](LICENSE) |
+| **Status** | Working software, experimental. Nothing has been physically built or cut yet |
+
+![One product cut from two pieces: every component, its source piece and its position, checked independently](submission/evidence/release/03-components-and-source-pieces.png)
+
+---
 
 ## The problem
-People who work with sheet material (cardboard, plywood, acrylic) end up with offcuts of odd shapes: an L-shaped
-remnant, a sheet with a hole, a corner that is damaged. Design tools assume a clean rectangle, so the question "what can
-I actually make from what I have, and will it fit?" is answered by guessing. Offcut starts from the material instead:
-**material first, design second, fabrication third.**
+Workshops, classrooms, makerspaces and hobbyists collect offcuts of cardboard, foam board, plywood and acrylic: an L-shaped
+leftover, a sheet with a hole, a board with a damaged corner. Design tools and templates assume a clean rectangle, so the
+question "what can I make from what I have, and will it actually fit?" is answered by guessing. Most offcuts end up in the
+bin.
+
+**Who it is for:** anyone who cuts flat sheet material by hand, knife, laser or CNC and wants to use leftovers first:
+makers, design-and-technology teachers and students, makerspaces and small workshops.
+
+## How Offcut solves it
+1. **Record what you really have.** Each piece has its category, thickness, grain and true outline, with holes and damaged
+   regions. Invalid shapes are refused with the reason.
+2. **Discover what to make.** Choose several pieces, including leftovers from earlier plans. Offcut reports what it knows
+   about them and can ask an AI model for up to three different products for exactly those pieces.
+3. **Check it really fits.** Every proposal, from the AI or pasted in by you, is compiled and placed on your real pieces,
+   and an independent validator recomputes containment, overlap, clearance and each part's source piece from the output
+   coordinates. One product may be cut from several pieces of the same material.
+4. **Cut it.** Production Plan plans one to four products on shared stock without using any material twice, and exports a
+   full-scale SVG cutting sheet for every piece.
+5. **Reuse what is left.** Leftovers are saved with their parent chain and become stock for the next product. A piece that
+   has been cut is never offered again.
+
+| Your pieces | Discover Designs |
+|---|---|
+| ![My Scraps with an L-shaped offcut and two flaps](submission/evidence/release/01-my-scraps.png) | ![Discover Designs: chosen pieces, the engine's report and the exact AI request](submission/evidence/release/02-discover-designs.png) |
+
+| Production plan from two pieces | Leftovers become stock |
+|---|---|
+| ![Production Plan cutting one product from two flaps, independent check passed](submission/evidence/release/04-production-plan.png) | ![The cut flaps are refused; their remnants are offered, derived from the cut layout, not measured](submission/evidence/release/05-remnants-reused.png) |
 
 ## Why this is a Frankenstein
-Four things that are usually separate tools run in one loop, and each one's output is the next one's input:
+Five parts that are usually separate tools are stitched into one loop, and each part's output is the next part's input:
 
-| Piece | What it does here |
+| Part | Role in Offcut |
 |---|---|
-| Computational geometry | Shapely polygons for the real outline, holes and damage; exact containment, overlap and clearance |
-| Material intelligence | Category, thickness, grain direction, usable area and where each measurement came from |
-| Digital fabrication output | Full-scale SVG cutting sheets, only for layouts that passed validation |
-| Physical-feasibility validation | An independent checker recomputes every result from its coordinates, and each joint is checked on its own |
+| Computational geometry | Shapely polygons for real outlines, holes and damage; exact containment, overlap and clearance |
+| Material intelligence | Category, thickness, grain, usable area, and whether a size was typed or derived from a cut |
+| AI proposal (optional) | A free-tier model proposes products for the chosen pieces; it never decides anything |
+| Digital fabrication | Full-scale millimetre SVG cutting sheets, only for layouts that passed validation |
+| Feasibility validation | An independent validator and plan checker recompute every result from its coordinates |
 
-The loop closes because a plan's leftover (the remnant) becomes the stock for the next product.
+The loop closes because what one plan leaves over becomes the material for the next.
 
-## What you can do (each item is implemented and tested; see the limits below)
-1. **My Scraps.** Record each piece: category, thickness, quantity and either a rectangle or an **irregular outline** typed
-   as points, with **holes**, **damaged regions** and the **flute direction**. Invalid geometry is refused with the reason.
-   A scrap that saved plans depend on is locked.
-2. **One inventory of physical pieces.** Every page that checks or plans uses the same stock: each physical piece of a
-   scrap (`SCR-XXXXXX#n`) and each saved remnant (`RMN-…`), never a piece a saved plan has cut. Original scraps and
-   remnants are labelled differently, and a remnant always says its geometry is derived from a cut layout, not measured.
-3. **Discover Designs** (experimental). Choose several pieces, including saved remnants. Offcut reports what it knows about
-   them (usable area, unknowns, measurement provenance) and shows exactly what would be sent. A live AI request needs the
-   operator setup and approval above; otherwise the page says why nothing was sent and shows no design. A separate,
-   opt-in template library (one phone stand and four size-fitted families) is not discovery.
-4. **Check Proposals.** Bring a proposal as `flat-sheet/1` or `flat-sheet/2` JSON. A deterministic compiler checks parts,
-   slots, assembled collisions and each declared joint on its own, and an independent validator recomputes the cut
-   layout. Each result gets a stage: **Rejected, Compiled, Parts fit stock, Layout verified, Joints verified (each joint
-   on its own)**. Every result lists what was not checked.
-5. **One product from several pieces.** A `flat-sheet/2` part may name its `sources` (piece ids). Each copy of the part is
-   placed on exactly one of them or reported unplaced; the validator re-checks it (`SOURCE_MATCH`). Without `sources`
-   the engine may still spread a product over several pieces of its stock class. The proposal page shows
-   **product → component → source piece → placement**, the stage, the pieces left unused and each piece's predicted
-   leftover. **Mixed materials or thicknesses in one product are refused**: no joining method between them is validated.
-6. **Production Plan.** Choose one to four verified proposals. Offcut places them on your stock without using any
-   material twice, on the real outline and clear of holes and damage. An independent checker (A1 to A9) recomputes the
-   result. The page states that the search is a heuristic.
-7. **Remnants and lineage.** Save a plan's leftover regions as remnant records with their parent chain. A saved remnant
-   is stock for the next discovery, check and plan. Remnants and cuts are append-only.
-8. **Fabrication files.** Full-scale SVG cutting sheets in millimetres, one per piece, only for validated layouts.
-9. **Workspace, Projects, Fabrication Studio** (from the first version): pick scraps and a template, save a project,
-   download its files, and mark material used only when you confirm you cut it.
-
-## Run it locally
-Needs **Python 3.12**, **Node.js 18.18 or later** and **pnpm**.
+## Quick start
+Needs **Python 3.12**, **Node.js 18.18+** and **pnpm**. No account, login or API key.
 ```bash
 git clone https://github.com/NagasivaKumari/offcut.git
 cd offcut
 pip install -r backend/requirements.txt     # engine
 cd frontend && pnpm install && cd ..          # web app
-node scripts/dev.mjs                          # starts both. Windows: start_servers.bat
+node scripts/dev.mjs                          # starts both (Windows: start_servers.bat)
 ```
-Open **http://localhost:3000**. The engine runs on port 8000 (`/api/health` returns `{"status":"ok"}`). The web app
-proxies `/api/*` to it (`OFFCUT_API_URL`, default `http://localhost:8000`). Data stays in your browser (IndexedDB).
-No API key is needed. AI discovery stays off unless the engine is started with the settings in `.env.example`
-(free-only routing, owner attestation of the free tier, `OFFCUT_AI_APP_LIVE=1` and the approved request hash). The provider
-adapters in `scripts/` are loaded only after every gate holds, so an engine without those settings never imports
-`google-genai` and calls no provider.
+Open **http://localhost:3000**. The engine runs on port 8000 (`/api/health` returns `{"status":"ok"}`) and the web app
+proxies `/api/*` to it. Your data stays in your browser (IndexedDB); nothing is uploaded.
 
-**Deployment.** `render.yaml` describes the engine as a Render web service (`pip install -r requirements.txt`, then
-`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`). The root `requirements.txt` holds the
-runtime packages only (same pins as `backend/requirements.txt`, without `google-genai` and test tools). The web app is built
-with `pnpm build` and started with `pnpm start` (both go through `scripts/next-locked.mjs`), with `OFFCUT_API_URL` set to the
-engine's URL before building. The deployed demo sets no AI variables, so it calls no AI service. Free tiers sleep when idle,
-so the first request can be slow.
+### Try it in three minutes
+1. **My Scraps → Add scrap** twice: "Flap A" and "Flap B", corrugated cardboard, material type "Single wall",
+   140 × 70 mm, thickness 4, quantity 1.
+2. **Discover Designs:** tick both, click **Prepare discovery** and read the engine's report on your pieces. With AI enabled
+   (below), tick the approval and click **Start discovery**.
+3. **Check Proposals:** paste `submission/demo/divider-only.json`, click **Check proposals**, then **Open layout, assembly
+   and cutting files**. The divider's two panels are cut from the two different flaps.
+4. **Production Plan:** plan the divider, download both cutting sheets, save the remnants.
+5. **Discover Designs** again: the cut flaps are refused, and their remnants are offered as new stock.
 
-## A three-minute tour (the same sequence as the demo video, rehearsed by `frontend/e2e/demo-flow.spec.ts`)
-1. **My Scraps → Add scrap** twice: "Flap A" and "Flap B", corrugated cardboard, 140 × 70 mm, 4 mm.
-2. **Discover Designs.** Choose both. Prepare discovery: the engine's report, the exact request, and (on an engine without
-   AI setup) why nothing is sent.
-3. **Check Proposals.** Paste `submission/demo/divider-only.json` and check. Open the divider: its two panels are on two
-   different flaps, "Joints verified", with each piece's predicted leftover.
-4. **Production Plan.** Plan the divider. Read the independent check and the Heuristic badge. Download both cutting sheets.
-   Save the remnants.
-5. **Discover Designs** again: both flaps are refused as cut; the remnants are offered, "derived from the cut layout, not
-   physically measured".
+This exact sequence runs automatically in `frontend/e2e/demo-flow.spec.ts`.
 
-## Tests (run on 2026-12-04, 23:00 to 23:35 IST)
+### Optional: turn on AI discovery
+1. Copy `.env.example` to `.env` (gitignored) and add `GEMINI_API_KEY` and, for the fallback, `GROQ_API_KEY`.
+2. Confirm in each provider's console that the account is on the free tier, then set
+   `OFFCUT_AI_GEMINI_ACCOUNT_TIER=free` and `OFFCUT_AI_GROQ_ACCOUNT_TIER=free`. Offcut has no paid mode.
+3. Start the engine with those variables in its environment plus `OFFCUT_AI_APP_LIVE=1` (nothing loads `.env`
+   automatically). Approve runs either per exact request (`OFFCUT_AI_APPROVED_SHA256`, the hash the page shows) or, for a
+   local demo, with `OFFCUT_AI_APPROVAL=page`, where the tick on the page is the approval.
+
+Never set `OFFCUT_AI_APP_LIVE` on a public deployment. Live runs are accepted only from the same machine.
+
+## Where AI fits, and where it does not
+- **AI proposes; the deterministic engine decides.** An AI reply goes through the same compiler, placer and validator as
+  a pasted proposal. The pieces the model says it used are compared with the pieces the layout actually used.
+- **Guard rails:** off by default, free tier only (Gemini first, Groq as fallback), one run at a time, a daily limit, a
+  usage ledger, and every run recorded in `submission/ai-runs/`. Photos are never sent.
+- **Honest record so far:** no AI-produced design has been verified yet. The 2026-12-03 call was cut off at its token
+  limit. In the in-app run of 2026-12-04 18:41 UTC, Gemini answered HTTP 503 (temporarily unavailable) and the Groq
+  fallback answered HTTP 403 because Groq's front end refused the adapter's default User-Agent (fixed since, see
+  `backend/tests/test_groq_user_agent.py`), so no design came back
+  ([run record](submission/ai-runs/2026-12-04T18-41-27Z-ed50e1d7cc6b.router.json)).
+- Sample proposals in this repository were written during development with the Kiro coding assistant. They are not output
+  of the app.
+
+## What is verified
+Each result gets exactly one stage, decided in one place: **Rejected, Compiled, Parts fit stock, Layout verified,
+Joints verified (each joint on its own)**. Every result lists what was **not** checked. "Joints verified" means each
+declared joint passed its own check; it does not mean the object can be assembled in some order or that it is strong.
+
+A product that mixes materials or thicknesses is **refused**, because no joining method between different materials has
+been validated.
+
+## Tests
+Run on 2026-12-04. Details: [`submission/evidence/TEST_RESULTS.md`](submission/evidence/TEST_RESULTS.md).
+
 | Suite | Command | Result |
 |---|---|---|
-| Backend, fabrication and geometry | `python -m pytest fabrication/test_parts.py fabrication/test_integration.py backend/tests geometry_check/test_geometry.py -q` | 1268 passed, 48 skipped (the 48 are an opt-in randomised audit: `OFFCUT_AUDIT=1`). Includes Hypothesis property-based tests in `test_allocation_properties.py` |
-| Frontend unit and component | `cd frontend && pnpm test` | 776 passed (34 files) |
+| Backend, fabrication, geometry | `python -m pytest fabrication/test_parts.py fabrication/test_integration.py backend/tests geometry_check/test_geometry.py -q` | 1268 passed, 48 skipped (opt-in randomised audit) |
+| Frontend unit and component | `cd frontend && pnpm test` | 776 passed |
 | Type check | `cd frontend && pnpm typecheck` | clean |
 | Production build | `cd frontend && pnpm build` | succeeded |
-| Browser (Chromium, real engine, real IndexedDB) | `cd frontend && pnpm exec playwright install chromium && node scripts/e2e.mjs` | 66 passed |
-| Mutation checks | `python submission/capture/mutation_check_allocation.py`, `python submission/capture/mutation_check_geometry.py` | last run 2026-12-03: 11 of 11 and 14 of 14 injected faults caught |
-| Independent geometry oracle | `python submission/capture/geometry_oracle.py` | 253 cases; a backend test requires the committed corpus to equal a fresh run |
+| Browser (real engine, real IndexedDB) | `cd frontend && pnpm exec playwright install chromium && node scripts/e2e.mjs` | 66 passed |
+| Mutation checks | `python submission/capture/mutation_check_allocation.py`, `python submission/capture/mutation_check_geometry.py` | 11 of 11 and 14 of 14 injected faults caught (2026-12-03) |
+
+No test calls an AI provider.
 
 ## How Kiro was used
-Built in **Kiro IDE**. Everything below is committed in [`.kiro/`](.kiro/README.md).
+Built in **Kiro IDE**. Everything below is committed under [`.kiro/`](.kiro/README.md) at the repository root.
 
-| Kiro feature | What exists in this repository | What it changed |
+| Kiro feature | In this repository | What it changed |
 |---|---|---|
-| **Specs** | `.kiro/specs/`: 12 folders, each with `requirements.md`, `design.md` and `tasks.md`. `proposal-pipeline/` is the authoritative one | Features were specified first, built, then the specs were updated to say what actually passed. Requirements are marked Implemented, Partial or Not implemented |
-| **Steering** | `.kiro/steering/`: 7 files (5 always loaded, 2 only when editing geometry or frontend files) | `provenance.md` stopped unsupported labels: no "Assembly checked", no "AI-generated" without a recorded provider call, no physical claims without a prototype |
-| **Hooks** | `.kiro/hooks/`: backend regression, frontend tests and type check on save, and a guard that asks for confirmation before edits to `fabrication/parts.py` | Regressions showed up on every save. The guard protects the geometry source of truth |
-| **Custom agent** | `.kiro/agents/claims-auditor.md`, read-only | Checks every public claim against code, tests and evidence. Its pre-submission report found outdated statements about AI, property tests and commit history, which were corrected |
-| **Property-based testing** | Hypothesis in `backend/tests/test_allocation_properties.py` (3 `@given` tests on the allocation engine) | Randomised inputs against the allocation invariants, alongside the independent geometry oracle and mutation checks |
+| **Spec-driven development** | `.kiro/specs/`: 12 specs, each with requirements, design and tasks | The compiler, verification ladder, allocation and remnant lineage were specified before code; specs were then updated to what actually passed. Audits and fixes ran as conversational sessions against them |
+| **Steering** | `.kiro/steering/`: 7 files (5 always on, 2 by file match) | `provenance.md` blocks AI labels without a recorded call and any physical claim; `testing-requirements.md` blocks quoting a test count that was not run |
+| **Agent hooks** | `.kiro/hooks/`: tests and type check on save, a guard before edits to `fabrication/parts.py` | Regressions surfaced on every save; the guard protects the geometry source of truth |
+| **Custom agent** | `.kiro/agents/claims-auditor.md` (read-only) | Audits every public claim against code, tests and evidence; its report corrected these documents before submission |
+| **Property-based testing** | Hypothesis in `backend/tests/test_allocation_properties.py` | Random inputs against allocation invariants, beside an independent geometry oracle and mutation checks |
 | **MCP, Kiro powers** | Not used | |
 
-Write-up with failures found and corrected: [`submission/KIRO_USAGE.md`](submission/KIRO_USAGE.md).
+Full write-up: [`submission/KIRO_USAGE.md`](submission/KIRO_USAGE.md).
 
-## How it works
+## Architecture
 ```
 frontend/   Next.js 15, React 19, TypeScript   UI, IndexedDB storage (scraps, remnants, cuts, projects), SVG viewers
 backend/    Python 3.12, Starlette, Shapely    stateless engine: compile, validate, place, allocate, check, SVG, gated AI routes
-fabrication/parts.py                           fixed phone-stand geometry: the single source of truth for that design
-geometry_check/                                an independent geometry checker, kept separate
+fabrication/                                   fixed phone-stand geometry and its SVG exporter
+geometry_check/                                an independent geometry checker
 submission/                                    claims, evidence, demo and competition documents
-.kiro/                                         specs, steering, hooks and a custom agent used to build it
+.kiro/                                         specs, steering, hooks and the custom agent
 ```
-- **Real geometry.** Shapely polygons with 0/90/180/270 degree rotation, a cutting clearance and an edge margin. Holes and
-  damage are excluded material. Bounding boxes are never used for placement.
-- **Nothing is trusted unchecked.** The validator and the allocation checker rebuild every result from output coordinates.
-  AI replies go through the same compiler, placer and validator as any imported proposal.
-- **Units** are millimetres in all data and APIs. The engine is stateless.
-- **API.** New endpoints are under `/api/v2/`. The original `/api/*` v1 endpoints are unchanged.
-- **Engine limits.** At most 50 stock pieces and 4 products per plan, 200 outline points, 100 per region, 20 regions.
+Units are millimetres everywhere. The engine is stateless. Bounding boxes are never used for placement. Limits: 50 stock
+pieces and 4 products per plan, 200 outline points, 20 excluded regions.
+
+**Deployment.** `render.yaml` describes the engine as a Render web service (root `requirements.txt`, runtime packages only).
+Build the web app with `cd frontend && pnpm build && pnpm start` and set `OFFCUT_API_URL` to the engine before building.
+No hosted instance has been verified yet.
 
 ## Known limitations
-- No physical build or measurement exists. Remnant sizes are derived, not measured.
-- One product uses one material and thickness. Mixed-material products are refused, never approximated.
-- No AI-produced design has been verified. Live AI needs operator setup and per-request approval. The recorded run of
-  2026-12-03 (`submission/ai-runs/`, provider google-gemini, model `gemini-3.8-flash`, finish reason MAX_TOKENS) is a
-  recording, not live generation, and produced no proposal.
-- Allocation is a first-fit heuristic over product orders, not an optimiser.
-- Scrap outlines are typed. There is no photo tracing. The engine cannot tell a hole from damage.
-- Flat 2.5D slotted parts of one thickness only. Assembly order and strength are not checked.
-- Workspace and Projects (the first version) count material by the scrap's own quantity and do not read the production cut
-  ledger. My Scraps shows a scrap record's own quantity; Production Plan, Check Proposals, Discover Designs and the Overview
-  show what saved plans have cut.
-- Data lives in one browser. No accounts or sync.
+- Nothing has been built, cut or measured; no claim about strength, stability, real slot fit or assembly order.
+- One product uses one material and thickness; mixed materials are refused.
+- No AI-produced design has been verified yet.
+- Allocation is a first-fit heuristic, not an optimiser.
+- Remnant sizes are derived from the planned layout, not measured. Outlines are typed; there is no photo tracing.
+- Flat 2.5D slotted parts only. Data lives in one browser; no accounts or sync.
+- Workspace and Projects (the first version) count material by each scrap's own quantity and do not read the production
+  cut ledger.
+
+Every claim with its evidence: [`submission/CLAIMS_AND_LIMITATIONS.md`](submission/CLAIMS_AND_LIMITATIONS.md).
 
 ## License
 [MIT](LICENSE)

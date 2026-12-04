@@ -657,3 +657,21 @@ Changed
 
 Not changed: stages, thresholds, joints, the allocation checker (A1 to A9 do not re-check sources; the placer inside allocation does),
 v1 routes, the provider gates. Workspace and Projects still count by the scrap record's own quantity.
+
+## Measurement provenance (2026-12-04): compatibility notes
+
+- `MaterialIn.measurement_source`: optional, `"user_entered"` (default) or `"derived_from_cut_layout"`. Any other value is refused (422). It
+  changes how a piece is described, never how it is placed or checked. A request without it is read exactly as before, so every existing
+  request hash and approval is unchanged (the pending first-run approval `b3fa5339...` was re-computed and is the same).
+- The browser sends `"derived_from_cut_layout"` for every saved remnant (`lib/production/inventory.ts`); scraps the user entered are sent
+  without the field. A remnant's payload therefore changes, and with it the planning-inventory fingerprint of a stock that holds remnants.
+  The fingerprint is stored on saved remnants as a record only and is never compared later, so nothing saved is invalidated.
+- Discovery prompt (v1, v2, v3): when any piece is derived, the header no longer says every piece is typed by the user, and each piece
+  states its own source; a derived piece reads "derived from a saved cut layout, not physically measured (measured: false)". v3 also lists
+  `DIMENSIONS_DERIVED` under "Not known or not confirmed". An inventory of typed pieces only produces the same text as before.
+- Inventory report: each piece has `measurement` = `{source, measured, note}`; `measured` is `false` for a derived remnant and `null` (not
+  recorded) for a typed piece, never `true`. The standing note names both sources when a remnant is present.
+- Allocation: a root piece takes its `measurement_source` from the request, so a saved remnant used as stock is no longer labelled
+  `user_entered` in `/api/v2/allocation/plan` responses.
+- Tests: `backend/tests/test_measurement_provenance.py`, `frontend/lib/discovery/provenance.test.tsx`. Two exact-payload assertions were
+  extended with the new field (`DiscoveryWorkspace.test.tsx`, `e2e/production.spec.ts`); neither was loosened.

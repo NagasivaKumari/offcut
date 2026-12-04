@@ -11,8 +11,9 @@ how to cut them, and what is left afterwards are left to guesswork.
 ## What Offcut does
 Offcut starts from the material you have and answers five questions in one workflow:
 1. **What exactly do I have?** Each scrap is measured data: category, thickness, and an outline of any shape, with holes,
-   damaged regions and grain direction. Invalid shapes are refused with the reason. Every page works on the same list of
-   physical pieces: each piece of a scrap and each saved remnant, never a piece that a saved plan has already cut.
+   damaged regions and grain direction. Invalid shapes are refused with the reason. Discover Designs, Check Proposals and
+   Production Plan work on the same list of physical pieces: each piece of a scrap and each saved remnant, never a piece
+   that a saved plan has already cut.
 2. **What could I make from these pieces?** Discover Designs takes several chosen pieces, including saved remnants,
    reports what is known and unknown about them, and can ask a free-tier AI model for up to three product ideas. That
    step is off by default and needs the operator's setup and approval of the exact request; otherwise nothing is sent and
@@ -42,10 +43,12 @@ the proposer, human or AI. The loop closes because a plan's output, the remnant,
 ## Where AI fits, stated precisely
 - AI may propose; only the deterministic engine decides. An AI reply goes through the same compiler, placer and validator as
   a pasted proposal, and the pieces the model names are compared with the pieces the layout actually used.
-- Live AI is gated: free-only routing (Gemini first, Groq fallback), the owner's attestation of the free tier, one approval
-  hash per exact request, a usage ledger and a daily limit. Photos are never sent. Core features work without any key.
-- **No AI-produced design has been verified.** One development-script call on 2026-12-03 was cut off at its token limit and
-  produced no proposal (`submission/ai-runs/`). One live attempt on 2026-12-04 left a ledger reservation and no reply.
+- Live AI is gated: free-only routing in the configured order (the example configuration asks Gemini, then Groq), the
+  owner's attestation of the free tier, one approval hash per exact request, a usage ledger and a daily limit. The engine's
+  material records have no image field, so photos are never sent. Core features work without any key.
+- **No AI-produced design has been verified.** One development-script call on 2026-12-03 returned but was cut off at its
+  token limit and produced no proposal (`submission/ai-runs/`). One live attempt on 2026-12-04 left a reservation in the
+  local usage ledger (not published) and no reply.
 - The sample proposals bundled with the repository were written during development with the Kiro coding assistant. They
   are not output of the app. Kiro was used to build the software (see `KIRO_USAGE.md`).
 

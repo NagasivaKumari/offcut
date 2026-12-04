@@ -4,6 +4,22 @@
   "models": [
     {
       "provider": "google-gemini",
+      "model": "gemini-4-hydrogen",
+      "free_tier": true,
+      "checked_utc": "2026-12-04",
+      "expires_utc": "2026-12-31",
+      "evidence": [
+        {"url": "https://aistudio.google.com/docs/pricing#gemini-4-hydrogen", "says": "Standard tab, Free Tier column: input price 'Free of charge', output price (including thinking tokens) 'Free of charge'. Paid tier $1.50 / $7.50 per 1M tokens."},
+        {"url": "https://aistudio.google.com/docs/latest-model", "says": "Listed as the default general-purpose text model (speed 'Fast'); gemini-3.8-flash is listed as the previous-generation Flash model."},
+        {"url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen", "says": "Structured outputs supported. Thinking supported (low, medium, high, xhigh). Max output 64K by default."},
+        {"url": "https://aistudio.google.com/docs/billing", "says": "Free tier: active project with no linked billing account. Tier is set at the billing-account level; an API key inherits its project's tier."}
+      ],
+      "account_check": "AI Studio, API keys page: the key's project shows Billing Tier 'Free' (no billing account linked).",
+      "reasoning": "thinking_level=low",
+      "max_request_tokens": null
+    },
+    {
+      "provider": "google-gemini",
       "model": "gemini-3.8-flash",
       "free_tier": true,
       "checked_utc": "2026-12-04",

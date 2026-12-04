@@ -67,6 +67,15 @@ RUNS_DIR = ROOT / "submission" / "ai-runs"
 LEDGER_PATH = R.DEFAULT_LEDGER_PATH
 USED_APPROVALS_PATH = ROOT / ".offcut-private" / "ai-approvals-used.jsonl"
 LIVE_VAR, APPROVED_VAR = "OFFCUT_AI_APP_LIVE", "OFFCUT_AI_APPROVED_SHA256"
+# OFFCUT_AI_APPROVAL=page (the owner's choice, 2026-12-04, for a local demo): the tick on the page, which sends back the approval hash of
+# the exact request the page showed, is the approval. No hash is set on the engine and no restart is needed, and the same request may be
+# run again. Everything else still holds: live mode, free-only routing, keys, attestations, loopback client, one run at a time, the daily
+# limit, and the engine's verification of every design. Unset (the default), both approvals are required as before.
+APPROVAL_MODE_VAR = "OFFCUT_AI_APPROVAL"
+
+
+def page_approval(env: Mapping[str, str]) -> bool:
+    return (env.get(APPROVAL_MODE_VAR) or "").strip().lower() == "page"
 _RUN_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-[0-9a-f]{12}$")
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
@@ -191,13 +200,14 @@ def blocked_reasons(p: Mapping[str, Any], env: Mapping[str, str], body_approval:
             reasons.append(f"{R.KEY_VAR[prov.provider_name]} is not set on the engine, so {prov.provider_name} cannot be called.")
     if not any(prov.is_free_tier_attested for prov in p["providers"]):
         reasons.append("No provider is free-tier attested: " + " ".join(prov.eligibility.reason for prov in p["providers"]))
-    approved = env.get(APPROVED_VAR) or ""
-    if not approved:
-        reasons.append(f"No approval is set on the engine ({APPROVED_VAR}). Approve the hash shown here and restart the engine with it.")
-    elif not (_SHA_RE.fullmatch(approved) and hmac.compare_digest(approved.encode(), p["approval"].encode())):
-        reasons.append(f"The approval set on the engine ({APPROVED_VAR}) is not the approval of this exact request and routing.")
-    if p["approval"] in _used_approvals(USED_APPROVALS_PATH):
-        reasons.append("This approval has already been used for a run. A new run needs a new dry run and a new approval.")
+    if not page_approval(env):
+        approved = env.get(APPROVED_VAR) or ""
+        if not approved:
+            reasons.append(f"No approval is set on the engine ({APPROVED_VAR}). Approve the hash shown here and restart the engine with it.")
+        elif not (_SHA_RE.fullmatch(approved) and hmac.compare_digest(approved.encode(), p["approval"].encode())):
+            reasons.append(f"The approval set on the engine ({APPROVED_VAR}) is not the approval of this exact request and routing.")
+        if p["approval"] in _used_approvals(USED_APPROVALS_PATH):
+            reasons.append("This approval has already been used for a run. A new run needs a new dry run and a new approval.")
     if R.FileUsageLedger(LEDGER_PATH).calls_on(_utc()[:10]) >= cfg.daily_request_limit:
         reasons.append(f"The daily request limit ({cfg.daily_request_limit}) is reached.")
     if for_run:
@@ -356,10 +366,11 @@ async def ai_run(request: Request) -> JSONResponse:
     if not _RUN_LOCK.acquire(blocking=False):
         return JSONResponse({"error": "Another AI run is in progress. Nothing was sent.", "code": "AI_BUSY"}, status_code=409)
     try:
-        if p["approval"] in _used_approvals(USED_APPROVALS_PATH):    # re-checked under the lock: a parallel request lost the race
-            return JSONResponse({"error": "This approval has already been used. Nothing was sent.", "code": "AI_BLOCKED",
-                                 "blocked": ["This approval has already been used for a run."]}, status_code=403)
-        _mark_used(USED_APPROVALS_PATH, p["approval"], _utc())     # one run per approval, recorded before anything is sent
+        if not page_approval(os.environ):
+            if p["approval"] in _used_approvals(USED_APPROVALS_PATH):    # re-checked under the lock: a parallel request lost the race
+                return JSONResponse({"error": "This approval has already been used. Nothing was sent.", "code": "AI_BLOCKED",
+                                     "blocked": ["This approval has already been used for a run."]}, status_code=403)
+        _mark_used(USED_APPROVALS_PATH, p["approval"], _utc())     # recorded before anything is sent, in either mode
         out = await run_in_threadpool(_run_sync, body, p)
     except AiDiscoveryError as e:
         return JSONResponse({"error": e.message, "code": e.code}, status_code=409)

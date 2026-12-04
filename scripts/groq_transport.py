@@ -21,6 +21,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "backend"), str(Path(_
 from offcut.ai_providers import (REDIRECT_REFUSED, TIMEOUT, TRANSIENT, ProviderFailure, ProviderReply, classify_http)   # noqa: E402
 
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
+USER_AGENT = "offcut-discovery/1.0"
 
 
 class RefuseRedirects(urllib.request.HTTPRedirectHandler):
@@ -37,8 +38,10 @@ def make_opener(*extra_handlers) -> urllib.request.OpenerDirector:
 
 def groq_router_transport(payload: dict, api_key: str, *, opener: urllib.request.OpenerDirector | None = None) -> ProviderReply:
     data = json.dumps(payload["body"]).encode("utf-8")
+    # A named User-Agent: Groq's Cloudflare front refuses urllib's default "Python-urllib/3.x" with HTTP 403 (Cloudflare 1xxx) before the
+    # request reaches the API. Found in the first live run, 2026-12-04 (run 2026-12-04T18-41-27Z-ed50e1d7cc6b).
     req = urllib.request.Request(ENDPOINT, data=data, method="POST", headers={
-        "Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "Accept": "application/json"})
+        "Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT})
     try:
         with (opener or make_opener()).open(req, timeout=payload["timeout_s"]) as resp:
             status = resp.status

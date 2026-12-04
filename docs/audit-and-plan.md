@@ -629,3 +629,31 @@ Known limits
   `OFFCUT_AI_MAX_OUTPUT_TOKENS`). Without it the page says why and shows no design. No real provider call was made in this work.
 - A concept uses one stock class (one material and thickness). Designs that combine materials are not supported by `flat-sheet/2`.
 - Distinctness compares part sizes, counts and slots only.
+
+## Remnant reuse and multi-piece products (2026-12-04): compatibility notes
+
+Why: Discover Designs and Check Proposals offered scrap records (`SCR-XXXXXX`, grouped quantity) and ignored the cut ledger, so a piece
+cut by a saved plan was still offered and saved remnants could not be chosen. A product's parts could be spread over several pieces only
+where the placer chose; a proposal could not say which piece a part comes from, and the validator never saw material ids.
+
+Added (additive; proposals without the new field keep their design IDs and behaviour)
+- `flat-sheet/2` `PartV2.sources`: optional list (1 to 20) of material ids the part may be cut from. Part of the design ID when set.
+- `DesignTemplate.part_sources`; `place_design` places each copy of such a part only on one of its sources, or reports it unplaced.
+- `validate_layout(..., sheet_material_ids, sources)`: the `SOURCE_MATCH` check, recomputed from the output. Absent when no part names
+  sources.
+- `proposal_eval.source_findings`: `SOURCE_UNKNOWN` (a source not in the request, for example a piece already cut) and
+  `SOURCE_CLASS_MISMATCH` (a source of another stock class: mixing materials or thicknesses is refused, no joining method is validated),
+  both C4 errors before placement. `STOCK_CLASS_RECHECK`: every sheet that received a part must be of the bound class.
+- discover-v3 schema and prompt: every part must give `sources` from the inventory ids. Changes the v3 request hash, so earlier approval
+  hashes no longer match. `ai_api` candidates gain `pieces` (declared by the model, used by the layout, and the differences).
+- Frontend: `lib/discovery/componentMap.ts`, `components/proposals/ComponentSources.tsx` (product → component → source piece →
+  placement, unused pieces, predicted leftover), shown on discovery candidates and on the proposal page.
+
+Changed
+- Discover Designs and Check Proposals now use `buildPlanningInventory(scraps, remnants, cuts)`, like Production Plan: one material per
+  physical piece (`SCR-…#n`, `RMN-…`, quantity 1), cut pieces never offered. A saved check made before this lists grouped scrap ids and
+  still reads; its source ids simply cannot name piece ids. Check Proposals lists at most 50 pieces and says how many it left out.
+- The Overview counts only original pieces that no saved plan has cut.
+
+Not changed: stages, thresholds, joints, the allocation checker (A1 to A9 do not re-check sources; the placer inside allocation does),
+v1 routes, the provider gates. Workspace and Projects still count by the scrap record's own quantity.

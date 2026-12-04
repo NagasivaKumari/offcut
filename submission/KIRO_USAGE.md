@@ -22,7 +22,7 @@ In the development record available to me (the audit, allocation, Production Pla
 | **MCP** | No | no `.kiro/settings/mcp.json` | |
 | **Property-based testing library** | Yes (Hypothesis 6.122.3) | `backend/tests/test_allocation_properties.py`: 3 `@given` property tests on the allocation engine, plus 1 plain test that guards the input generator | Alongside it: an independent oracle (253 geometry cases checked against Shapely, a randomised allocation audit with 48 opt-in tests) and mutation checks, which are not PBT |
 | **Kiro powers** | No | none | |
-| Parallel sessions | Yes, once | `docs/audit-and-plan.md`, section 8 | Three sessions worked at the same time and produced two competing storage layers. The work was stopped, the session logs were read to see which session changed which files, and one IndexedDB store was kept. Tests were ported without weakening assertions |
+| Parallel sessions | Yes, twice | `docs/audit-and-plan.md`, section 8 | First: three sessions produced two competing storage layers; the work was stopped, the session logs were read, and one IndexedDB store was kept. Second (2026-12-04): one session built AI discovery, measurement provenance and a Next.js upgrade while another built remnant reuse and multi-piece products in the same files. Each waited for the other to go quiet, checked file times and diffs before editing, and the merged result passed every suite (1268 / 776 / 66) |
 
 ## How testing and adversarial checks were used
 - Baseline tests were run before and after each phase and the counts reported only from real runs.

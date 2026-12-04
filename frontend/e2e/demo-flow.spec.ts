@@ -59,11 +59,15 @@ test("the demo sequence runs end to end: one product from two pieces, its files,
   await expect(page.getByTestId("plan-result")).toContainText("The independent plan check passed", { timeout: 90_000 });
   const sheets = page.getByRole("button", { name: /^Cutting sheet \(SVG\): Pen and brush cross divider on SCR-/ });
   await expect(sheets).toHaveCount(2);
+  const names: string[] = [];
   for (const b of await sheets.all()) {
     const download = page.waitForEvent("download");
     await b.click();
-    expect((await download).suggestedFilename()).toMatch(/^offcut_PLN-[0-9a-f]{14}_Pen-and-brush-cross-divider_on-SCR-[A-Z0-9]{6}-1_sheet1\.svg$/);
+    names.push((await download).suggestedFilename());
   }
+  // one file per piece, numbered within the product: the plan, the product and the piece are in each name
+  for (const n of names) expect(n).toMatch(/^offcut_PLN-[0-9a-f]{14}_Pen-and-brush-cross-divider_on-SCR-[A-Z0-9]{6}-1_sheet[12]\.svg$/);
+  expect(new Set(names).size).toBe(2);
   await page.getByRole("button", { name: /^Save \d+ remnant\(s\) and mark 2 piece\(s\) as cut$/ }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 

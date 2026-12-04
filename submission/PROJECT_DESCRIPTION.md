@@ -5,65 +5,68 @@
 ## The problem
 Workshops, schools and makers accumulate offcuts of cardboard, foam board, plywood and acrylic. Most are thrown away,
 because every project starts from a design and only then looks for material. A design found online or suggested by a
-chat assistant does not know the size, thickness, holes or damage of the piece on your table. Whether its parts fit that
-piece, how to cut it, and what is left afterwards are all left to guesswork. Cutting a wrong layout wastes the very
-material the project was meant to save.
+chat assistant does not know the size, thickness, holes or damage of the pieces on your table. Whether its parts fit,
+how to cut them, and what is left afterwards are left to guesswork.
 
 ## What Offcut does
-Offcut starts from the material you have and answers four questions in one workflow:
-1. **What exactly do I have?** You enter a scrap as measured data: category, thickness, and an outline of any shape,
-   with holes, damaged regions and grain direction. Invalid shapes (a self-crossing outline, a hole that bridges a
-   notch) are refused with the reason and the fix. The geometry check was tested against 253 cases from an independent
-   Shapely oracle.
-2. **Does this design fit it?** A proposal arrives as data (`flat-sheet/2`). A deterministic compiler checks the parts,
-   slots, collisions in the assembled object and each declared joint on its own. A separate validator recomputes the
-   cut layout from the output coordinates. The result carries a label from a fixed ladder (Rejected, Compiled, Parts fit
-   stock, Layout verified, Joints verified) and a list of what was **not** checked.
-3. **How do I use the material across several products?** Production Plan places one to four verified products on
-   shared stock without using any material twice, on the real outline and clear of holes and damage. An independent
-   checker (A1 to A9) recomputes every number from the plan's coordinates.
-4. **What is left, and can it be used again?** Each plan can save its leftover regions as remnant records with parent
-   lineage. A saved remnant becomes stock for the next plan with its real outline. A plan's consumed piece is never
-   offered again, and a scrap that saved plans depend on cannot be deleted or have its dimensions changed.
+Offcut starts from the material you have and answers five questions in one workflow:
+1. **What exactly do I have?** Each scrap is measured data: category, thickness, and an outline of any shape, with holes,
+   damaged regions and grain direction. Invalid shapes are refused with the reason. Every page works on the same list of
+   physical pieces: each piece of a scrap and each saved remnant, never a piece that a saved plan has already cut.
+2. **What could I make from these pieces?** Discover Designs takes several chosen pieces, including saved remnants,
+   reports what is known and unknown about them, and can ask a free-tier AI model for up to three product ideas. That
+   step is off by default and needs the operator's setup and approval of the exact request; otherwise nothing is sent and
+   nothing is shown. Proposals can also be pasted in as data (`flat-sheet/2`).
+3. **Does it really fit?** A deterministic compiler checks parts, slots, collisions in the assembled object and each
+   declared joint on its own. The placer puts each component on exactly one piece; a part may name the pieces it must be
+   cut from. A separate validator recomputes containment, overlap, clearance, completeness and the source of every part
+   from the output coordinates. The result gets a label from a fixed ladder (Rejected, Compiled, Parts fit stock, Layout
+   verified, Joints verified) and a list of what was **not** checked. One product may use several pieces of one material
+   and thickness. A product that mixes materials is refused, because no joint between different materials is validated.
+4. **How do I cut it?** Production Plan places one to four verified products on shared stock without using any material
+   twice, and an independent checker (A1 to A9) recomputes the plan. Full-scale SVG cutting sheets, one per piece, are
+   produced only for verified layouts.
+5. **What is left, and can it be used again?** A plan saves its leftover regions as remnants with their parent chain.
+   A remnant is stock for the next discovery and plan, always labelled as derived from the cut layout, not measured.
 
-**The central differentiator: Offcut does not merely suggest what to make from waste. It checks whether proposed designs
-fit the actual available material, tracks what remains, and lets those remnants become stock for subsequent products.**
+**The central differentiator: Offcut does not merely suggest what to make from waste. It checks whether a product fits the
+actual pieces, shows which piece each component comes from, tracks what remains, and lets those remnants become stock
+for the next product.**
 
 ## Why the combination matters (Frankenstein)
-Four things that are usually separate tools sit in one loop: computational geometry (Shapely polygons, exact
-containment and clearance), material intelligence (category, thickness, grain, usable area), digital fabrication output
-(full-scale SVG cutting sheets in millimetres, generated only for verified layouts) and a feasibility check that does
-not trust the proposer. The loop closes because a plan's output, the remnant, is the next plan's input.
+Four things that are usually separate tools sit in one loop: computational geometry (Shapely polygons, exact containment
+and clearance), material intelligence (category, thickness, grain, usable area, measurement provenance), digital
+fabrication output (millimetre SVG cutting sheets, only for verified layouts) and a feasibility check that does not trust
+the proposer, human or AI. The loop closes because a plan's output, the remnant, is the next product's input.
 
 ## Where AI fits, stated precisely
-**The app calls no AI service and needs no API key.** Proposals are data. They can come from a person, a script or an
-assistant the user chooses; Offcut labels them "imported" and never as Offcut-generated. The sample proposals bundled
-with the repository were written during development with the Kiro coding assistant. They are not output of the app.
-Kiro was used to build the software (specs, steering, hooks, agent-assisted implementation and testing; see
-`KIRO_USAGE.md`). In-app AI discovery is **not implemented**. One experimental call to an external model was made from
-a development script on 2026-12-03; its reply was cut off at the token limit and produced no proposal (record:
-`submission/ai-runs/`). It is not part of the app and no further calls were made.
+- AI may propose; only the deterministic engine decides. An AI reply goes through the same compiler, placer and validator as
+  a pasted proposal, and the pieces the model names are compared with the pieces the layout actually used.
+- Live AI is gated: free-only routing (Gemini first, Groq fallback), the owner's attestation of the free tier, one approval
+  hash per exact request, a usage ledger and a daily limit. Photos are never sent. Core features work without any key.
+- **No AI-produced design has been verified.** One development-script call on 2026-12-03 was cut off at its token limit and
+  produced no proposal (`submission/ai-runs/`). One live attempt on 2026-12-04 left a ledger reservation and no reply.
+- The sample proposals bundled with the repository were written during development with the Kiro coding assistant. They
+  are not output of the app. Kiro was used to build the software (see `KIRO_USAGE.md`).
 
-## How it is verified
-Backend 999 passed and 48 skipped (the opt-in randomised audit), Vitest 711 passed, typecheck clean, Playwright 46
-passed against the real engine and real IndexedDB (all run on 2026-12-03). Mutation checks: 11 of 11 injected faults in
-the allocation engine and checker and 14 of 14 in the geometry validation were caught by the tests. These show the
-software does what its tests say. They are not physical evidence.
+## How it is verified (run on 2026-12-04)
+Backend 1268 passed and 48 skipped (an opt-in randomised audit), Vitest 776 passed, typecheck clean, production build
+succeeded, Playwright 66 passed against the real engine and real IndexedDB. The browser suite includes the whole loop for
+one product cut from two pieces: add scraps, choose pieces, verify the product with each component on its own piece,
+refuse a mixed-material variant, plan it, download both cutting sheets, save the remnants, and find the cut pieces gone
+and the remnants offered in the next discovery. These show the software does what its tests say. They are not physical
+evidence.
 
 ## Limitations (all disclosed in the app and in `CLAIMS_AND_LIMITATIONS.md`)
-- **Nothing has been built or cut.** No physical prototype exists. There is no claim about strength, stability, slot
-  fit in the real world or that an object can be assembled in some order.
-- Allocation is a heuristic (first-fit, chosen product order, up to 24 orders tried). It is **not** claimed optimal.
-- Remnant shapes are **derived from the planned cut layout, not measured**. No feature records a real measurement yet.
-- Scrap outlines are typed as points. There is no photo tracing.
-- The engine cannot tell a hole from damage (both are excluded material), and the form, not the engine, checks that
-  damage lies inside the outline.
-- Flat 2.5D parts only: slotted sheet parts with one thickness. No curves, bends, hinges or fasteners.
-- Data lives in one browser (IndexedDB). No accounts, no sync.
-- No user study, adoption figure or environmental measurement exists, and none is claimed.
+- **Nothing has been built or cut.** No claim about strength, stability, real slot fit, or an assembly order.
+- One product uses one material and thickness. Mixed materials are refused, not approximated.
+- No AI-produced design has been verified; live AI needs operator setup and per-request approval.
+- Allocation is a heuristic (first-fit over product orders). It is **not** claimed optimal.
+- Remnant shapes are **derived from the planned cut layout, not measured**.
+- Scrap outlines are typed as points. There is no photo tracing. Holes and damage are both treated as excluded material.
+- Flat 2.5D parts only. Data lives in one browser. No user study, adoption figure or waste measurement exists.
 
 ## Prior art
-Offcut is not the first system to place designs on scraps (for example Fabricaide, CHI 2021, as cited in the repository's notes and not re-checked during submission preparation) and its placement is not
-new. The combination described above (any proposal accepted only after independent checks, a label ladder that never
-claims more than was checked, and remnants that feed later plans with lineage) was not found in a limited search
-recorded in `docs/ai-discovery-architecture.md`. That is an absence of evidence from a limited search. It is not a claim of uniqueness.
+Offcut is not the first system to place designs on scraps (for example Fabricaide, CHI 2021, as cited in the repository's
+notes and not re-checked during submission preparation) and its placement is not new. The combination above was not found
+in a limited search recorded in `docs/ai-discovery-architecture.md`. That is not a claim of uniqueness.

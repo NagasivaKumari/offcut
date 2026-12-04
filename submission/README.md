@@ -4,14 +4,12 @@ Start the application (repository root): `start_servers.bat`, or `node scripts\d
 http://localhost:8000, web app on http://localhost:3000. Requirements: Python 3.12 with `pip install -r
 backend/requirements.txt`, Node and `pnpm install` in `frontend/`. Use pnpm, not npm.
 
-Try it in five steps: **My Scraps**, add a 150 x 130 x 4 mm corrugated cardboard piece. **Check Proposals**, choose "My
-scraps" and click "Copy a prompt with my material". Paste `{"proposals": [<contents of
-prototype/pen-brush-divider/proposal.json>]}` into Proposal JSON and click "Check proposals". Open the verified design.
-Download the cutting sheet. Or run `node submission\capture\capture-journey.mjs` to do all of that automatically.
+Try it: follow the three-minute tour in the repository README (two 140 x 70 mm flaps, `demo/divider-only.json`, one product
+cut from both, its cutting sheets, its remnants reused). The same sequence runs automatically in `frontend/e2e/demo-flow.spec.ts`.
 
 | File | Contents |
 |---|---|
-| `PROJECT_DESCRIPTION.md` | Problem, what Offcut does, where AI fits (outside the app), differentiation |
+| `PROJECT_DESCRIPTION.md` | Problem, what Offcut does, where AI fits (optional, gated, never the judge), differentiation |
 | `ARCHITECTURE.md` | Components, schema, verification, limitations |
 | `DEMO_SCRIPT.md` | Timed script under 3 minutes |
 | `KIRO_USAGE.md` | How Kiro was used (with a section for you to complete) |
@@ -26,7 +24,7 @@ Physical prototype: **not built.** See `prototype/pen-brush-divider/README.md` a
 |---|---|
 | `PROJECT_DESCRIPTION.md` | Devpost text description |
 | `DEMO_SCRIPT.md` | Timed demo script under 3 minutes, using the real app |
-| `demo/` | `scrap-inputs.txt` (paste text), `three-proposals.json`, `build_demo_proposals.py`, `rehearse-demo.mjs`, `rehearsal/` (screenshots and log) |
+| `demo/` | `divider-only.json` (the video's proposal), `scrap-inputs.txt` and `three-proposals.json` (the irregular-geometry extra), `build_demo_proposals.py`, `rehearse-demo.mjs`, `rehearsal/` (screenshots and log from 2026-12-03) |
 | `KIRO_USAGE.md` | Kiro usage write-up with parts for you to complete |
 | `PRE_EXISTING_WORK.md` | Pre-existing work disclosure draft with dates for you to confirm |
 | `backup-before-m4-2026-12-03/` | Copies of documents as they were before this preparation |

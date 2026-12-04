@@ -5,7 +5,7 @@ The rules require that a project be "newly created by the Entrant after the star
 of "any other pre-existing code or work incorporated into the Project".
 
 ## What the repository can and cannot prove
-- The repository has **no commits**. There is no commit history that dates anything. Do not describe one.
+- The repository has three commits: 2026-12-03 23:44 IST (initial) and two on 2026-12-04. Earlier work is not dated by commit history.
 - File modification times are the only dated evidence. They are not tamper-proof and change when files are copied or
   restored from backup. They show **earliest files on 2026-11-22**, after October 30.
 - I cannot see anything you did before the records I have, such as earlier projects, notes or code.
@@ -58,7 +58,7 @@ the following questions, because they are yours to answer:
 ## AI-assisted implementation
 - Code, tests and documents were produced with the Kiro coding assistant (see `KIRO_USAGE.md`). The sample proposals under `prototype/pen-brush-divider/` and `backend/tests/data/` were written with Kiro during development. They are labelled that way in the app and in the files.
 - One development script (`scripts/ai_discover.py`, `scripts/gemini_transport.py`) made one call to an external model on 2026-12-03 under your approved limit. The reply was truncated, produced no proposal, and nothing from it is in the product. The record is in `submission/ai-runs/`.
-- No AI service is called by the running application.
+- No AI service is called by the application in normal use. An optional route can call Gemini (primary) or Groq (fallback, standard library, no dependency) only when the operator sets `OFFCUT_AI_APP_LIVE=1` and an approval hash.
 
 ## Pre-existing work still in the repository that you should name
 - `prototype/pen-brush-divider/backup-flat-sheet-1/`: an earlier version of the divider kept as a backup. Part of this project, not outside work.

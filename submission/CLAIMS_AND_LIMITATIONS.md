@@ -4,6 +4,23 @@ Status words: **Implemented** = code exists. **Tested** = an automated test ran 
 `evidence/TEST_RESULTS.md`). **Demonstrated** = shown in the real running app in this session (`evidence/journey-log.json`,
 screenshots). **Planned** and **Not supported** are not claims.
 
+## Current state (2026-12-04, 23:40 IST). This section supersedes every older row below that contradicts it.
+Counts from runs in this session: backend 1268 passed, 48 skipped; Vitest 776; typecheck clean; production build succeeded;
+Playwright 66 passed (real engine, real IndexedDB).
+
+| Claim | Implemented | Tested | Demonstrated | Note |
+|---|---|---|---|---|
+| One inventory of physical pieces (`SCR-…#n`, `RMN-…`) on Discover Designs, Check Proposals and Production Plan; cut pieces never offered | yes | yes (Vitest, Playwright) | yes (browser) | Workspace and Projects (first version) still use the scrap record's own quantity |
+| Original scrap and saved remnant labelled apart; remnants "derived from the cut layout, not measured"; the engine is told (`measurement_source`) | yes | yes | yes (browser) | No feature records a real measurement |
+| One product from several pieces of one stock class, each component on exactly one piece | yes | yes (`test_multi_piece.py`, 17 tests; `e2e/multi-piece.spec.ts`, `e2e/demo-flow.spec.ts`) | yes (browser) | Engine-chosen, or bound by per-part `sources` |
+| Independent re-check that each part is on a declared source piece (`SOURCE_MATCH`) and on a sheet of the bound class | yes | yes (forged layouts refused) | yes | |
+| Product → component → source piece → placement, unused pieces and predicted leftover per piece | yes | yes (on a captured real engine response) | yes (browser) | Leftover is predicted from the layout |
+| Mixed-material or mixed-thickness product | **refused** | yes | yes (browser) | `SOURCE_CLASS_MISMATCH`: no joining method between different materials is validated |
+| Remnant used in the next discovery, check and plan, lineage kept | yes | yes | yes (browser) | |
+| AI discovery in the app | yes, **gated and off by default** | yes (no network; replies mocked only in unit tests of parsing and routing) | **no AI-produced design has been verified** | Free-only routing, owner attestation, single-use approval hash, ledger, daily limit. A live attempt on 2026-12-04 16:52 UTC left a ledger reservation and no recorded reply |
+| AI names its source pieces; compared with the layout's actual pieces | yes | yes | no (no live reply) | The model's list is never used for a verdict |
+| Physical prototype, strength, assembly order, optimal allocation | **no** | | | Unchanged: never claimed |
+
 | Claim | Implemented | Tested | Demonstrated | Note |
 |---|---|---|---|---|
 | Inventory of scraps with measured thickness, stored in the browser | yes | yes | yes | |
@@ -16,9 +33,9 @@ screenshots). **Planned** and **Not supported** are not claims.
 | Sheet in millimetres with a 50 mm calibration line | yes | yes | yes | Measured from the SVG by an independent parser |
 | Object fit (free space for a declared box) | yes | yes | yes | Reported on its own, never changes the stage |
 | Same pipeline through the web app and the HTTP API | yes | yes | yes | Port 8000 and port 3000 returned the same design id and SVG |
-| Works with no AI key | yes | yes | yes | No provider code exists |
-| AI discovery: prompt, strict reply validation, spend controls, provenance record | yes (`ai_discovery.py`, `scripts/ai_discover.py`) | yes (74 tests, no network) | dry run, plus **one live call** on 2026-12-03 | One real call was made (about $0.031 estimated, reply cut off at the token limit, no proposal produced; record in `submission/ai-runs/`). The user then deferred all AI work. Not reachable from the web app. Supersedes the earlier text of this row |
-| **AI discovery inside the app (live)** | **no** | | | Needs a decision to amend the no-network guard test, and spend approval |
+| Works with no AI key | yes | yes | yes | Every feature in the tour runs without a key. The engine package contains no provider client; the gated AI route loads adapters from `scripts/` only on a live run |
+| AI discovery: prompt, strict reply validation, spend controls, provenance record | yes (`ai_discovery.py`, `scripts/ai_discover.py`) | yes (74 tests, no network) | dry run, plus **one live call** on 2026-12-03 | One real call was made (about $0.031 estimated, reply cut off at the token limit, no proposal produced; record in `submission/ai-runs/`). Supersedes the earlier text of this row |
+| **AI discovery inside the app (live)** | yes, experimental, off by default (`backend/offcut/ai_api.py`, gated by `OFFCUT_AI_APP_LIVE` and an exact approval hash, local requests only) | yes (router, safety and UI tests, no network) | **no**, not shown live in this submission | A second live attempt on 2026-12-04 was reserved in the local ledger and recorded no response. No evidence that it yields useful designs |
 | Shared-stock allocation of 2 to 4 verified products, no double use | yes | yes (33 tests, 5 of 5 injected faults caught) | yes (API) | Heuristic; best among evaluated orders; not optimal |
 | Remnants with parent lineage, derived from real geometry | yes | yes | yes (API) | Dimensions are derived from the layout, not measured. Web UI added later: see the Production Plan table below |
 | Independent allocation checker (A1 to A9) | yes | yes | yes | Checks consistency of the plan, not the cutting order |
@@ -35,7 +52,7 @@ screenshots). **Planned** and **Not supported** are not claims.
   reproduced. In this session's single full E2E run all 20 tests passed (46.9 s). That is one run and does not
   explain or resolve the earlier crash. Diagnostics added earlier remain in place.
 - Milestone 7 (full regression and docs) in the spec's task list is not marked complete.
-- The repository has no commits yet. Nothing has been committed, pushed, deployed or published by this work.
+- The repository is on GitHub (first commit 2026-12-03 23:44 IST). Deployment status is stated in the Devpost form.
 - Slot clearance (0.2 mm) and engagement tolerances are provisional defaults, not measurements.
 
 ## Wording to avoid
@@ -77,7 +94,7 @@ Run in this session unless stated. Counts: backend 995 passed and 48 skipped; Vi
 | Scrap locked once saved plans depend on it | Implemented, tested, demonstrated | Unit, real IndexedDB and stale-tab tests; rehearsal shows the lock notice |
 | Cutting sheets only for verified, allocated layouts | Implemented, tested, demonstrated | Production spec, engine refusal path |
 | Stage "Joints verified (each joint on its own)" | Implemented, tested, demonstrated | Divider reaches it. The **phone stand reaches only "Layout verified"** in the rehearsal, so never say the stand's joints are verified |
-| Works with no AI key; the app calls no AI service | Verified | No provider import in the app or engine (`google-genai` is imported only by `scripts/gemini_transport.py`) |
+| Works with no AI key; the demo calls no AI service | Verified | No provider client in the engine package (`google-genai` is imported only by `scripts/gemini_transport.py`). An optional gated AI route exists and is off by default |
 | Allocation is optimal | **Not claimed. False to claim.** | First-fit heuristic, up to 24 product orders, time limit |
 | Remnants are measured | **Not claimed.** | "Derived, not measured" on every remnant; no measurement feature |
 | Physical prototype built or tested | **No.** | Log is blank; no photographs |

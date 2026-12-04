@@ -19,7 +19,7 @@
 | Compiler | `proposals_v2.py`, `stock_groups.py` | Stock class id = hash of category, thickness and process. A display label such as G1 is valid only with the inventory revision it was read from |
 | Verification | `joints.py` (C6), `objectfit.py` (C8), `validation.py` (C9), `assembly.py` (C5), `stages.py` | Stage ladder: rejected, compiled, parts_fit_stock, layout_verified, joints_verified. Status is decided in one place |
 | Fabrication | `sheet_svg.py`, `sheet_geometry.py` | SVG only from a complete, validated placement |
-| AI discovery | none in the app | Prompt builder: `POST /api/v2/proposals/prompt`. No provider SDK, no key |
+| AI discovery | optional, gated, off by default | `backend/offcut/ai_api.py` (`/api/v2/ai/*`). Needs `OFFCUT_AI_APP_LIVE=1`, an approval hash and a local request. No SDK in the engine package. Recorded runs can be listed and re-checked without a key |
 | Prototype tooling | `prototype/pen-brush-divider/generate_sheet.py` | Calls the same endpoints in process. Writes no sheet unless the engine verified the layout |
 
 ## Limitations of the engine
@@ -27,5 +27,5 @@
 - Joints: `notch` and `cross_lap`. Each is checked on its own. No assembly order is searched.
 - The 0.2 mm slot clearance and the other tolerances are provisional defaults, not measurements.
 - Strength, stability and load capacity are never assessed.
-- Placement is a heuristic and is not claimed optimal. There is no multi-product allocation over shared inventory.
+- Placement is a heuristic and is not claimed optimal. Multi-product allocation over shared inventory (up to 4 products, `backend/offcut/allocation.py`) is also a heuristic.
 - Slot width depends on the board: the divider's fixed assembly offsets verified for 3.8 to 4.2 mm and were refused at 3.7 and 4.3 mm (probed in 0.1 mm steps, pinned in tests).

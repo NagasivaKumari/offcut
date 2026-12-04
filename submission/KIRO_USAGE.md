@@ -1,8 +1,8 @@
 # How Kiro was used (draft for the Devpost "Kiro usage" write-up)
 
 Everything below comes from the repository files or from the recorded development conversation. Items marked
-**[CONFIRM]** or **[YOU WRITE]** are things only you know. Do not submit them as they are. The repository has no commit
-history, so it cannot show who wrote which line. This draft therefore does **not** claim manual authorship of any code.
+**[CONFIRM]** or **[YOU WRITE]** are things only you know. Do not submit them as they are. The repository has three
+commits (2026-12-03 and 2026-12-04), so its history cannot show who wrote which line. This draft therefore does **not** claim manual authorship of any code.
 
 ## Which Kiro apps
 - **Other AI tools: [CONFIRM].** A stray file `.git/opencode` (created 2026-11-23, 40 bytes) was found and deleted at your request on 2026-12-03. State here, in your own words, whether Kiro was the only AI coding tool you used. If it was, write exactly that. If any other tool touched any file, say which. I cannot fill this in for you.
@@ -17,10 +17,10 @@ In the development record available to me (the audit, allocation, Production Pla
 |---|---|---|---|
 | **Spec-driven development** | Yes | `.kiro/specs/`: 12 folders, each with `requirements.md`, `design.md`, `tasks.md` (offcut, material-management, material-compatibility, design-library, fabrication, project-management, workspace, product-architecture, design-compiler, proposal-compiler, proposal-evaluation, proposal-pipeline). `proposal-pipeline/` is authoritative and has a separate `w1d-design.md` | The proposal compiler, evaluation and verification ladder were specified first, implemented, then the specs were updated to what actually passed. Requirements are marked Implemented, Partial or Not implemented. `design-compiler/` was superseded and is kept for traceability. **[YOU WRITE]** how this compared with vibe coding, from your own experience |
 | **Steering docs** | Yes | `.kiro/steering/` has 7 files: product-vision, technical-architecture, coding-standards, testing-requirements, provenance, geometry-preservation, ui-ux-standards | The rules that changed behaviour: the server sets a proposal's source and the UI never calls an import "AI-generated"; no "Assembly checked" label; no physical claims without a prototype; no new dependency without approval; no test count quoted unless it was run; no provider call without separate approval of the exact request. The provenance rule is the one with the biggest effect on the product's wording **[CONFIRM which you found most useful]** |
-| **Agent hooks** | Yes (3 `PostFileSave` command hooks and 1 `PreToolUse` command hook; steering: 5 files `inclusion: always`, 2 `fileMatch`) | `.kiro/hooks/`: backend regression on save, frontend tests on save, frontend typecheck on save, and a guard that asks for confirmation before edits to `fabrication/parts.py` or its protected tests (`guard_geometry.py`) | Regression ran on every save. Found during this work: the backend hook's 120 s timeout was shorter than the real run (125 to 136 s). It was raised to 240 s with scope unchanged, and its description ("176 tests, 2 seconds") corrected |
-| **Custom agents** | No | none in `.kiro/` | |
+| **Agent hooks** | Yes (3 `PostFileSave` command hooks and 1 `PreToolUse` command hook; steering: 5 files `inclusion: always`, 2 `fileMatch`) | `.kiro/hooks/`: backend regression on save, frontend tests on save, frontend typecheck on save, and a guard that asks for confirmation before edits to `fabrication/parts.py` or its protected tests (`guard_geometry.py`) | Regression ran on every save. Found during this work: the backend hook's 120 s timeout was shorter than the real run (125 to 136 s). It was raised (now 420 s) with scope unchanged, and its description ("176 tests, 2 seconds") corrected |
+| **Custom agents** | Yes, one | `.kiro/agents/claims-auditor.md`, read-only (`tools: ["read"]`), checks every public claim against code, tests and evidence | Used before submission; its report led to the claim corrections in this folder |
 | **MCP** | No | no `.kiro/settings/mcp.json` | |
-| **Property-based testing library** | No | no Hypothesis or fast-check dependency | Instead: seeded randomised tests and an independent oracle (253 geometry cases checked against Shapely, a randomised allocation audit with 48 opt-in tests) and mutation checks. These are **not** PBT in the Kiro sense and should not be described as such |
+| **Property-based testing library** | Yes (Hypothesis 6.122.3) | `backend/tests/test_allocation_properties.py`: 3 `@given` property tests on the allocation engine, plus 1 plain test that guards the input generator | Alongside it: an independent oracle (253 geometry cases checked against Shapely, a randomised allocation audit with 48 opt-in tests) and mutation checks, which are not PBT |
 | **Kiro powers** | No | none | |
 | Parallel sessions | Yes, once | `docs/audit-and-plan.md`, section 8 | Three sessions worked at the same time and produced two competing storage layers. The work was stopped, the session logs were read to see which session changed which files, and one IndexedDB store was kept. Tests were ported without weakening assertions |
 
@@ -40,7 +40,7 @@ In the development record available to me (the audit, allocation, Production Pla
 
 ## Decisions and approvals that came from you (from the recorded conversation)
 - Chose "competition-first": real checks, no fabricated claims.
-- Approved pinning `google-genai` and a single capped live call (model `gemini-3.8-flash`, at most $0.10 and 3 calls, demo inventory only). **One call was made** on 2026-12-03 (about $0.031 estimated). It stopped at the token limit and produced no proposal. You then deferred all AI work. No other call was made.
+- Approved pinning `google-genai` and a single capped live call (model `gemini-3.8-flash`, at most $0.10 and 3 calls, demo inventory only). **One call completed** on 2026-12-03 (about $0.031 estimated at assumed prices, not a bill). It stopped at the token limit and produced no proposal. A second live attempt on 2026-12-04 was reserved in the local usage ledger and recorded no response (`backend/tests/test_gemini_deadline.py`). Whether it reached the provider is not recorded.
 - Approved each milestone in turn (allocation audit, Production Plan, real scrap geometry, small fixes, submission preparation), and required a stop and report after each.
 - Required no git staging, commits, pushes, deployment or publication by the agent.
 - Decided that sample proposals be labelled "written during development with the Kiro coding assistant".

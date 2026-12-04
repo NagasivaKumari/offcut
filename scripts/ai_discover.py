@@ -11,12 +11,18 @@ Usage (repository root):
   python scripts/ai_discover.py --inventory prototype/pen-brush-divider/inventory.json             # dry run
   python scripts/ai_discover.py --inventory inv.json --live --approved-ceiling-usd 0.05           # one real call
 
+Free-only router (discover-v2, one concept; Gemini primary, Groq fallback; see backend/offcut/ai_providers.py):
+  python scripts/ai_discover.py --router --inventory submission/demo/demo-L-inventory.json                  # dry run
+  python scripts/ai_discover.py --router --inventory submission/demo/demo-L-inventory.json --live --approve <full approval sha256>
+A router run writes ``<out-dir>/<UTC time>-<request hash>.router.json`` whatever the outcome, with every attempt.
+
 Output of a live call: ``<out-dir>/<UTC time>-<request hash>.json`` with the provenance record, every concept, and for each concept
 the stage the deterministic pipeline gave it. Nothing is written for a dry run. The key is never printed or written.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -52,14 +58,97 @@ def verify_concepts(concepts: list, materials: list) -> list:
     return out
 
 
+def router_main(args) -> int:
+    """discover-v2 through the free-only router (Gemini primary, Groq fallback). Dry run unless --live --approve <hash>,
+    where <hash> is the full approval sha256 the dry run printed for this exact request and routing."""
+    import os
+    from datetime import datetime, timezone
+    from offcut import ai_providers as R
+    try:
+        materials = load_inventory(args.inventory)
+        cfg = R.RouterConfig.from_env(os.environ)
+        req = AI.build_request_v2(materials)
+    except AI.AiDiscoveryError as e:
+        print(f"refused: {e.code}: {e.message}")
+        return 2
+    policy = R.FreeOnlyPolicy(R.load_registry(), datetime.now(timezone.utc).date())
+    transports = {}
+    if args.live:
+        from gemini_transport import gemini_router_transport
+        from groq_transport import groq_router_transport
+        transports = {"gemini": gemini_router_transport, "groq": groq_router_transport}
+    providers = R.build_providers(cfg, policy, transports)
+    ledger = R.FileUsageLedger()
+    approval = R.approval_hash(req, providers, cfg.max_attempts)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    print(f"prompt {req.prompt_version}, request sha256 {AI.request_hash_v2(req)}")
+    print(f"schema sha256 {hashlib.sha256(json.dumps(req.response_schema, sort_keys=True).encode('utf-8')).hexdigest()}, "
+          f"{len(json.dumps(req.response_schema))} characters")
+    print(f"inventory ids {list(req.inventory_ids)}, stock classes {list(req.stock_class_ids)}")
+    print(f"estimated input tokens {AI.estimate_tokens_in_v2(req)} (characters / 3)")
+    print(f"route: primary {cfg.primary}, fallback {cfg.fallback or 'none'}, max attempts {cfg.max_attempts}, timeout {cfg.timeout_s:g} s, "
+          f"daily limit {cfg.daily_request_limit} (calls reserved today {ledger.calls_on(today)}, ledger {ledger.path})")
+    for p in providers:
+        print(f"  {p.provider_name}: model {p.model_id}, key {'set' if p.api_key else 'missing'}, output cap sent {p.output_cap(req)}, "
+              f"{p.reasoning_setting()}")
+        print(f"    free tier: {p.eligibility.code}: {p.eligibility.reason}")
+        if p.eligibility.evidence:
+            print(f"      evidence checked {p.eligibility.evidence.checked_utc}, expires {p.eligibility.evidence.expires_utc}")
+            for u in p.eligibility.evidence.sources:
+                print(f"      evidence: {u}")
+    callable_ = [p for p in providers if p.is_free_tier_attested]
+    print(f"cost: {R.COST_STATUS}" if callable_
+          else "no provider may be called: none has current free-tier evidence and an owner attestation, so no request will be made")
+    print(f"APPROVAL sha256 (binds the request, provider order, models, output caps, reasoning, attempts and timeout):\n  {approval}")
+    if args.show_prompt:
+        print("\n--- system ---\n" + req.system + "\n--- user ---\n" + req.user)
+    if not args.live:
+        print("dry run: nothing was sent.")
+        return 0
+    try:
+        R.check_approval(args.approve, approval)
+    except AI.AiDiscoveryError as e:
+        print(f"refused: {e.code}: {e.message}")
+        return 2
+    router = R.ProviderRouter(providers, cfg.max_attempts, cfg.daily_request_limit, ledger)
+    ctx = ProposalContext(materials, PlanSettings(), None)
+
+    def verify(proposal: dict) -> dict:
+        ev = evaluate_one(0, proposal, ctx, _detail)
+        err = next((f for f in ev["findings"] if f["severity"] == "error"), None)
+        return {"status": ev["status"], "stage": ev["verification"]["stage"], "label": ev["verification"]["label"],
+                "design_id": ev.get("design_id"), "failed_at": ev.get("failed_at"),
+                "first_error": {"check": err["check"], "code": err["code"], "message": err["message"][:300]} if err else None,
+                "not_checked": ev.get("not_checked", [])}
+
+    result = router.run(req, verify, args.approve)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    path = args.out_dir / f"{result['started_utc'].replace(':', '-')}-{result['request_sha256'][:12]}.router.json"
+    path.write_text(json.dumps(R.router_record_document(result, materials, req), indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8", newline="\n")
+    for a in result["attempts"]:
+        print(f"  attempt {a['provider']} {a['model']}: {a['status']}"
+              + (f", {a.get('error_kind')}" if a.get("error_kind") else "")
+              + (f", usage {a['usage']}, {a['latency_ms']} ms, finish {a['finish_reason']}" if a["status"] == "replied" else ""))
+    print(f"outcome {result['outcome']}" + (f": {result['rejection']}" if result["rejection"] else ""))
+    if result["verification"]:
+        v = result["verification"]
+        print(f"verification: {v['label']} ({v['status']}, stage {v['stage']})")
+    print("wrote", path)
+    return 0 if result["outcome"] == "VERIFIED" else 1
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--router", action="store_true", help="discover-v2 through the free-only router (Gemini, then Groq)")
+    ap.add_argument("--approve", default=None, help="router mode: the full 64-character approval sha256 the dry run printed (no prefixes)")
     ap.add_argument("--inventory", required=True, type=Path, help="JSON file: one material record or a list of them")
     ap.add_argument("--live", action="store_true", help="make the real provider call (otherwise a dry run)")
     ap.add_argument("--approved-ceiling-usd", type=float, default=None, help="the spend the owner approved for this call")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "submission" / "ai-runs")
     ap.add_argument("--show-prompt", action="store_true", help="print the full system and user prompt")
     args = ap.parse_args()
+    if args.router:
+        return router_main(args)
     try:
         materials = load_inventory(args.inventory)
         cfg = AI.AiConfig.from_env()

@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
+from .discovery_report import any_derived, inventory_report, measurement_phrase
 from .models import MaterialIn
 from .stock_groups import SLOT_CLEARANCE_TOTAL_MM, stock_groups
 
@@ -184,7 +185,8 @@ minimum feature width equal to the thickness; flat parts only (no curves in 3D, 
 def _inventory_block(materials: Sequence[MaterialIn]) -> List[str]:
     groups = stock_groups(list(materials))
     class_of = {mid: c for c in groups.classes for mid in c.material_ids}
-    lines = ["Inventory (millimetres; measurements typed by the user, measurement confidence unknown):"]
+    lines = [("Inventory (millimetres; how each piece's size was obtained is given per piece; measurement confidence unknown):"
+              if any_derived(materials) else "Inventory (millimetres; measurements typed by the user, measurement confidence unknown):")]
     for m in materials:
         cls = class_of.get(m.id)
         shape = "rectangle" if m.is_rectangle else f"irregular outline with {len(m.outline_mm or [])} vertices (bounding box shown)"
@@ -196,6 +198,8 @@ def _inventory_block(materials: Sequence[MaterialIn]) -> List[str]:
         if m.flute_dir:
             bits.append(f"corrugation runs along its {m.flute_dir}")
         bits.append(f"stock_class_id {cls.stock_class_id}" if cls else "no stock class")
+        if any_derived(materials):
+            bits.append(measurement_phrase(m))
         lines.append("- " + "; ".join(bits))
     return lines
 
@@ -260,8 +264,7 @@ def _strings(v: Any, name: str) -> List[str]:
     return [_text(x, f"{name} item", ITEM_LIMIT) for x in v]
 
 
-def parse_reply(text: str, inventory_ids: Sequence[str]) -> List[Dict[str, Any]]:
-    """Strict. Returns the concepts (proposal left raw for the verification pipeline). Raises ``REPLY_REJECTED``."""
+def _parse_json_object(text: str) -> Dict[str, Any]:
     if not isinstance(text, str) or not text.strip():
         raise _reject("the reply was empty")
     if len(text) > RESPONSE_CHAR_LIMIT:
@@ -273,18 +276,29 @@ def parse_reply(text: str, inventory_ids: Sequence[str]) -> List[Dict[str, Any]]
         obj = json.loads(s, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
     except ValueError:
         raise _reject("the reply is not valid JSON") from None
-    if not isinstance(obj, dict) or set(obj) != {"concepts"}:
+    if not isinstance(obj, dict):
+        raise _reject("the reply must be a JSON object")
+    return obj
+
+
+def parse_reply(text: str, inventory_ids: Sequence[str]) -> List[Dict[str, Any]]:
+    """Strict. Returns the concepts (proposal left raw for the verification pipeline). Raises ``REPLY_REJECTED``."""
+    obj = _parse_json_object(text)
+    if set(obj) != {"concepts"}:
         raise _reject("the reply must be an object with exactly one key, 'concepts'")
-    items = obj["concepts"]
-    if not isinstance(items, list) or not (1 <= len(items) <= MAX_CONCEPTS):
-        raise _reject(f"'concepts' must be a list of 1 to {MAX_CONCEPTS} items")
+    return _parse_concepts(obj["concepts"], inventory_ids, CONCEPT_KEYS, TEXT_LIMITS, 1, MAX_CONCEPTS)
+
+
+def _parse_concepts(items: Any, inventory_ids: Sequence[str], keys: set, limits: Mapping[str, int], lo: int, hi: int) -> List[Dict[str, Any]]:
+    if not isinstance(items, list) or not (lo <= len(items) <= hi):
+        raise _reject(f"'concepts' must be a list of {lo} to {hi} items")
     known = set(inventory_ids)
     out: List[Dict[str, Any]] = []
     for i, c in enumerate(items, start=1):
         if not isinstance(c, dict):
             raise _reject(f"concept {i} is not an object")
-        if set(c) != CONCEPT_KEYS:
-            diff = sorted(set(c) ^ CONCEPT_KEYS)
+        if set(c) != keys:
+            diff = sorted(set(c) ^ keys)
             raise _reject(f"concept {i} has missing or extra keys: {', '.join(diff)[:120]}")
         used = c["inventory_pieces_used"]
         if not isinstance(used, list) or not used or len(used) > 50:
@@ -299,7 +313,7 @@ def parse_reply(text: str, inventory_ids: Sequence[str]) -> List[Dict[str, Any]]
         if c["proposal"].get("schema") != "flat-sheet/2":
             raise _reject(f"concept {i}: proposal.schema must be 'flat-sheet/2'")
         out.append({
-            **{k: _text(c[k], k, lim) for k, lim in TEXT_LIMITS.items()},
+            **{k: _text(c[k], k, lim) for k, lim in limits.items()},
             "inventory_pieces_used": list(dict.fromkeys(used)), "proposal": c["proposal"],
             "assumptions": _strings(c["assumptions"], "assumptions"), "risks": _strings(c["risks"], "risks"),
         })
@@ -316,7 +330,8 @@ def discover(materials: Sequence[MaterialIn], cfg: AiConfig, spend: Spend, trans
              now: Callable[[], str] = _utc_now) -> Dict[str, Any]:
     """One bounded call. Returns the record (provenance, usage, cost) and the validated concepts.
     ``transport`` is required and explicit. The real one, ``gemini_transport``, lives in ``scripts/gemini_transport.py``, outside
-    the engine package, so nothing under ``backend/`` can reach a provider (``test_no_network_client_code_in_the_engine``).
+    the engine package. This v1 function is used only by ``scripts/ai_discover.py``; the only engine route that can reach a
+    provider is the gated discover-v2 route in ``ai_api.py``, which loads the ``scripts/`` transports after every gate holds.
     A test double exists only in tests."""
     req = build_request(materials, cfg)
     worst = worst_case_cost(req, cfg)
@@ -359,3 +374,270 @@ def discover(materials: Sequence[MaterialIn], cfg: AiConfig, spend: Spend, trans
     except AiDiscoveryError as e:
         return {"record": record, "concepts": [], "rejection": {"code": e.code, "message": e.message}, **full}
     return {"record": record, "concepts": concepts, "rejection": None, **full}
+
+
+# --- discover-v2: one concept, real outline and excluded regions, a complete flat-sheet/2 schema --------------------
+# Added 2026-12-04 beside v1 (v1 is unchanged). Provider-neutral: the provider adapters in ``ai_providers`` turn a
+# ``ProposalRequest`` into a Gemini or Groq call. Limits: the inventory model has no condition field, so condition is not
+# sent; holes travel as excluded regions (``damaged_mm``), which is how the web app sends them.
+
+PROMPT_VERSION_V2 = "discover-v2"
+
+SYSTEM_PROMPT_V2 = SYSTEM_PROMPT.replace(
+    f"Give {MIN_CONCEPTS_ASKED} to {MAX_CONCEPTS} concepts that serve genuinely different purposes (a different function, not a different\n"
+    "size of the same thing). Fewer is better than a duplicate or a design that cannot fit the material.",
+    "Give exactly 1 concept. Prefer a simple design that certainly fits over an ambitious one that might not.\n"
+    "A part may only lie on material that exists: inside the piece's outline and clear of every excluded region.")
+
+
+@dataclass(frozen=True)
+class ProposalRequest:
+    """What any provider is asked. Holds no key and no provider setting."""
+    prompt_version: str
+    system: str
+    user: str
+    response_schema: Dict[str, Any]
+    inventory_ids: tuple
+    stock_class_ids: tuple
+    # How many concepts the reply may hold (discover-v3). 1 is discover-v2's exactly-one contract.
+    max_concepts: int = 1
+
+
+def _pts(points: Sequence[Sequence[float]]) -> str:
+    return "[" + ", ".join(f"[{float(x):g},{float(y):g}]" for x, y in points) + "]"
+
+
+def inventory_block_v2(materials: Sequence[MaterialIn]) -> List[str]:
+    """The measurements, never names. An irregular piece is sent as its outline, not its bounding box."""
+    groups = stock_groups(list(materials))
+    class_of = {mid: c for c in groups.classes for mid in c.material_ids}
+    mixed = any_derived(materials)
+    lines = [("Inventory (millimetres; how each piece's size was obtained is given per piece; measurement confidence unknown; condition "
+              "not recorded)." if mixed else "Inventory (millimetres; typed by the user, measurement confidence unknown; condition not recorded)."),
+             "Coordinates are in each piece's own frame, x along its length, y along its width."]
+    for m in materials:
+        cls = class_of.get(m.id)
+        head = [f"id {m.id}", m.category.value.replace("_", " "),
+                f"thickness {m.thickness_mm:g}" if m.thickness_mm is not None else "thickness NOT measured (cannot be used)",
+                f"quantity {m.quantity}"]
+        if m.flute_dir:
+            head.append(f"corrugation runs along its {m.flute_dir} ({'x' if m.flute_dir == 'length' else 'y'})")
+        head.append(f"stock_class_id {cls.stock_class_id}" if cls else "no stock class (cannot be used)")
+        if mixed:
+            head.append(measurement_phrase(m))
+        lines.append("- " + "; ".join(head))
+        if m.is_rectangle:
+            lines.append(f"  shape: rectangle {m.length_mm:g} x {m.width_mm:g}, outline {_pts([(0, 0), (m.length_mm, 0), (m.length_mm, m.width_mm), (0, m.width_mm)])}")
+        else:
+            lines.append(f"  outline (simple polygon; the only material that exists): {_pts(m.outline_mm or [])}")
+            lines.append(f"  The outline is NOT its {m.length_mm:g} x {m.width_mm:g} bounding box: material outside the polygon does not exist.")
+        for i, r in enumerate(m.damaged_mm, start=1):
+            lines.append(f"  excluded region {i} (a hole or damage; no part may overlap it): {_pts(r)}")
+    return lines
+
+
+def response_schema_v2(inventory_ids: Sequence[str], stock_class_ids: Sequence[str]) -> Dict[str, Any]:
+    """A complete flat-sheet/2 structure with every property required, so both providers' constrained decoding can
+    enforce it. Lengths and numeric ranges are not in the schema (providers strip or penalise them); ``parse_reply`` and the
+    compiler enforce them. Optional flat-sheet/2 fields (functional_checks, function, grain, holes) are left out."""
+    s = {"type": "string"}
+    num = {"type": "number"}
+    pt = {"type": "array", "items": num, "minItems": 2, "maxItems": 2}
+    slot = {"type": "object", "properties": {"id": s, "edge": {"type": "string", "enum": ["u_min", "u_max", "v_min", "v_max"]},
+            "at_mm": num, "depth_mm": num}, "required": ["id", "edge", "at_mm", "depth_mm"]}
+    part = {"type": "object", "properties": {"id": s, "label": s, "quantity": {"type": "integer"},
+            "outline_mm": {"type": "array", "items": pt}, "slots": {"type": "array", "items": slot}},
+            "required": ["id", "label", "quantity", "outline_mm", "slots"]}
+    axis = {"type": "string", "enum": ["x", "y", "z"]}
+    asm = {"type": "object", "properties": {"instance": s, "u_axis": axis, "v_axis": axis, "n_axis": axis,
+           "u_offset_mm": num, "v_offset_mm": num, "n_offset_mm": num},
+           "required": ["instance", "u_axis", "v_axis", "n_axis", "u_offset_mm", "v_offset_mm", "n_offset_mm"]}
+    dirn = {"type": "string", "enum": ["+x", "-x", "+y", "-y", "+z", "-z"]}
+    cross = {"type": "object", "properties": {"id": s, "type": {"type": "string", "enum": ["cross_lap"]}, "a": s, "b": s,
+             "seat": {"type": "string", "enum": ["mutual_bottoms"]}, "insert": dirn},
+             "required": ["id", "type", "a", "b", "seat", "insert"]}
+    notch = {"type": "object", "properties": {"id": s, "type": {"type": "string", "enum": ["notch"]}, "host": s, "guest": s,
+             "seat": {"type": "string", "enum": ["slot_bottom"]}, "insert": dirn},
+             "required": ["id", "type", "host", "guest", "seat", "insert"]}
+    proposal = {"type": "object", "properties": {
+        "schema": {"type": "string", "enum": ["flat-sheet/2"]}, "name": s, "purpose": s,
+        "stock_group": {"type": "string", "enum": list(stock_class_ids)},
+        "parts": {"type": "array", "items": part}, "assembly": {"type": "array", "items": asm},
+        "joints": {"type": "array", "items": {"anyOf": [cross, notch]}},
+        "assembly_steps": {"type": "array", "items": s}, "assumptions": {"type": "array", "items": s}},
+        "required": ["schema", "name", "purpose", "stock_group", "parts", "assembly", "joints", "assembly_steps", "assumptions"]}
+    lst = {"type": "array", "items": s}
+    concept = {"type": "object", "properties": {
+        "title": s, "intended_use": s, "why_useful": s,
+        "inventory_pieces_used": {"type": "array", "items": {"type": "string", "enum": list(inventory_ids)}},
+        "proposal": proposal, "utilization_note": s, "remnants_note": s, "assumptions": lst, "risks": lst},
+        "required": sorted(CONCEPT_KEYS)}
+    return {"type": "object", "properties": {"concepts": {"type": "array", "items": concept, "minItems": 1, "maxItems": 1}},
+            "required": ["concepts"]}
+
+
+def build_request_v2(materials: Sequence[MaterialIn]) -> ProposalRequest:
+    usable = [m for m in materials if m.thickness_mm is not None]
+    if not usable:
+        raise AiDiscoveryError("NO_INVENTORY", "Record at least one piece with a measured thickness before asking for ideas.")
+    classes = [c.stock_class_id for c in stock_groups(list(materials)).classes]
+    if not classes:
+        raise AiDiscoveryError("NO_INVENTORY", "No piece belongs to a stock class, so no proposal could name one.")
+    ids = tuple(m.id for m in materials)
+    user = "\n".join([*inventory_block_v2(materials), "",
+                      "Propose exactly ONE useful object that can be cut from this inventory, using at most 4 part kinds. "
+                      "Use one of the stock_class_id values above as stock_group."])
+    return ProposalRequest(PROMPT_VERSION_V2, SYSTEM_PROMPT_V2, user, response_schema_v2(ids, classes), ids, tuple(classes))
+
+
+def request_hash_v2(req: ProposalRequest) -> str:
+    body = {"prompt_version": req.prompt_version, "system": req.system, "user": req.user, "schema": req.response_schema}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def estimate_tokens_in_v2(req: ProposalRequest) -> int:
+    return math.ceil((len(req.system) + len(req.user) + len(json.dumps(req.response_schema))) / CHARS_PER_TOKEN_ESTIMATE)
+
+
+def parse_reply_v2(text: str, inventory_ids: Sequence[str]) -> Dict[str, Any]:
+    """``parse_reply`` unchanged, plus: exactly one concept."""
+    concepts = parse_reply(text, inventory_ids)
+    if len(concepts) != 1:
+        raise _reject(f"exactly 1 concept was asked for; the reply has {len(concepts)}")
+    return concepts[0]
+
+
+# --- discover-v3: several scrap-conditioned concepts per run ------------------------------------------------------------
+# Added beside v2 (v2 is unchanged and still used when one concept is asked for). v3 asks for 1 to ``MAX_CONCEPTS_V3``
+# concepts that serve different functions, each with the problem it solves and why THIS inventory suits it, or for no concept
+# at all with a stated reason. It adds computed facts (usable area, what is unknown) to the inventory the model is shown.
+# Nothing in the reply decides manufacturability: every concept goes through the same compile and verification ladder.
+PROMPT_VERSION_V3 = "discover-v3"
+MAX_CONCEPTS_V3 = 3
+CONCEPT_KEYS_V3 = CONCEPT_KEYS | {"problem_solved", "why_this_scrap"}
+TEXT_LIMITS_V3 = {**TEXT_LIMITS, "problem_solved": 300, "why_this_scrap": 400}
+NO_RESULT_LIMIT = 400
+
+
+def _must_replace(text: str, old: str, new: str) -> str:
+    """``str.replace`` that refuses to do nothing: a prompt edit that silently misses would change what the model is told."""
+    if old not in text:
+        raise RuntimeError("the v1 system prompt no longer contains the text discover-v3 replaces")
+    return text.replace(old, new)
+
+
+def _count_text(n: int) -> str:
+    if n == 1:
+        return "Give exactly 1 concept."
+    return (f"Give 1 to {n} concepts. Each must serve a genuinely different function (not a different size, count or arrangement of the same "
+            "thing). Fewer is better than a duplicate or a design that cannot fit the material.")
+
+
+def limits_text() -> str:
+    """The lengths ``parse_reply_v3`` enforces, stated to the model from the same constants so the two cannot disagree."""
+    per = "; ".join(f"{k} {v}" for k, v in TEXT_LIMITS_V3.items())
+    return (f"Length limits (one longer value makes the whole reply invalid), in characters: {per}; no_result_reason {NO_RESULT_LIMIT}. "
+            f"assumptions and risks: at most {LIST_LIMIT} items of at most {ITEM_LIMIT} characters each. No control characters. "
+            f"inventory_pieces_used lists ids from the inventory only.")
+
+
+def system_prompt_v3(n: int) -> str:
+    s = _must_replace(
+        SYSTEM_PROMPT,
+        f"Give {MIN_CONCEPTS_ASKED} to {MAX_CONCEPTS} concepts that serve genuinely different purposes (a different function, not a different\n"
+        "size of the same thing). Fewer is better than a duplicate or a design that cannot fit the material.",
+        f"{_count_text(n)} Start from what the inventory makes possible: the actual shape, size, thickness, quantity, material and grain of\n"
+        "the pieces, and what is excluded. Work out what would be useful and could be made from exactly that, then draw its parts. Do not name a\n"
+        "product first and look for material to suit it, and do not reuse a stock design that ignores the pieces. Prefer a simple design that\n"
+        "certainly fits over an ambitious one that might not. A part may only lie on material that exists: inside the piece's outline and clear\n"
+        "of every excluded region. If nothing useful can be made, give an empty concepts list and say why in no_result_reason.")
+    s = _must_replace(s, "with exactly these keys: title, intended_use,",
+                      "with exactly these keys: title, problem_solved (the everyday problem it solves), why_this_scrap (why THIS inventory "
+                      "suits it: cite piece ids, shape, size, thickness and material), intended_use,")
+    s = _must_replace(s, '{"concepts": [ ... ]}', '{"concepts": [ ... ], "no_result_reason": "" }')
+    return s + ("\nIn this version every part has one more key, grain, besides those listed above: \"any\", or \"along_u\" / \"along_v\" when the "
+                "corrugation or grain of the piece must run along the part's x or y axis (a strip that must resist bending, a fold line). "
+                "The checker places the part so that it holds, and cannot check it on a piece whose direction is not recorded.\n"
+                "Every part also has sources: the ids of the inventory pieces it may be cut from (one or more, all of the proposal's "
+                "stock class). Each copy of the part is cut from exactly one of them, so the parts of one object may come from "
+                "different pieces of the same class. Never name a piece of another class: one object never mixes materials or "
+                "thicknesses, because no joint between them has been validated. The checker places each part only on its sources "
+                "and refuses the design if they cannot hold it.\n" + limits_text() + "\n")
+
+
+def response_schema_v3(inventory_ids: Sequence[str], stock_class_ids: Sequence[str], n: int) -> Dict[str, Any]:
+    """v2's schema with the two extra concept texts, up to ``n`` concepts, and ``no_result_reason``."""
+    schema = json.loads(json.dumps(response_schema_v2(inventory_ids, stock_class_ids)))
+    arr = schema["properties"]["concepts"]
+    concept = arr["items"]
+    concept["properties"]["problem_solved"] = {"type": "string"}
+    concept["properties"]["why_this_scrap"] = {"type": "string"}
+    concept["required"] = sorted(CONCEPT_KEYS_V3)
+    part = concept["properties"]["proposal"]["properties"]["parts"]["items"]
+    part["properties"]["grain"] = {"type": "string", "enum": ["any", "along_u", "along_v"]}
+    part["properties"]["sources"] = {"type": "array", "items": {"type": "string", "enum": list(inventory_ids)}}
+    part["required"] = [*part["required"], "grain", "sources"]
+    arr["minItems"], arr["maxItems"] = 0, n
+    schema["properties"]["no_result_reason"] = {"type": "string"}
+    schema["required"] = ["concepts", "no_result_reason"]
+    return schema
+
+
+def inventory_block_v3(materials: Sequence[MaterialIn], edge_margin_mm: float) -> List[str]:
+    """v2's block, then what Offcut computed from the geometry and what is not known. Names are never included."""
+    rep = inventory_report(materials, edge_margin_mm)
+    lines = inventory_block_v2(materials)
+    lines += ["", "Facts Offcut computed from the geometry above (usable = outline minus excluded regions; placeable = usable minus "
+                  f"a {edge_margin_mm:g} mm edge margin):"]
+    for p in rep["pieces"]:
+        lines.append(f"- id {p['id']}: bounding box {p['bbox_mm'][0]:g} x {p['bbox_mm'][1]:g}; usable area {p['usable_area_mm2']:.0f} mm2; "
+                     f"placeable area {p['placeable_area_mm2']:.0f} mm2; {p['excluded_regions']} excluded region(s)")
+    unknown = [(p["id"], u) for p in rep["pieces"] for u in p["unknowns"]]
+    lines.append("Not known or not confirmed (do not assume them):" if unknown else "Nothing else is known to be missing.")
+    lines += [f"- id {pid}: {u['message']}" for pid, u in unknown]
+    proc = rep["process"]
+    lines += ["", f"What the checker can judge ({proc['kind']}). Assumed, not measured:"]
+    lines += [f"- {a}" for a in proc["assumed"]]
+    lines.append("Not modelled, so no design may rely on it or claim it: " + "; ".join(proc["not_modelled"]) + ".")
+    return lines
+
+
+def build_request_v3(materials: Sequence[MaterialIn], n: int = MAX_CONCEPTS_V3, edge_margin_mm: float = 5.0) -> ProposalRequest:
+    if not 1 <= n <= MAX_CONCEPTS_V3:
+        raise AiDiscoveryError("INVALID_REQUEST", f"Ask for 1 to {MAX_CONCEPTS_V3} concepts.")
+    if not [m for m in materials if m.thickness_mm is not None]:
+        raise AiDiscoveryError("NO_INVENTORY", "Record at least one piece with a measured thickness before asking for ideas.")
+    classes = [c.stock_class_id for c in stock_groups(list(materials)).classes]
+    if not classes:
+        raise AiDiscoveryError("NO_INVENTORY", "No piece belongs to a stock class, so no proposal could name one.")
+    ids = tuple(m.id for m in materials)
+    ask = ("Discover one useful object that can be cut from THIS inventory, using at most 4 part kinds." if n == 1 else
+           f"Discover up to {n} useful objects that can be cut from THIS inventory, each serving a different function, using at most 4 part "
+           "kinds each.")
+    tail = (" Use one stock_class_id value above as stock_group." if n == 1 else
+            " Use one stock_class_id value above as stock_group in each concept; different concepts may use different classes.")
+    user = "\n".join([*inventory_block_v3(materials, edge_margin_mm), "",
+                      ask + tail + " Start from what these pieces make possible, not from a product you already have in mind. "
+                      "If nothing useful can be made, return an empty concepts list and give the reason."])
+    return ProposalRequest(PROMPT_VERSION_V3, system_prompt_v3(n), user, response_schema_v3(ids, classes, n), ids, tuple(classes), n)
+
+
+def parse_reply_v3(text: str, inventory_ids: Sequence[str], n: int) -> Dict[str, Any]:
+    """Strict. ``{"concepts": [...], "no_result_reason": str | None}``. Zero concepts need a stated reason. Raises ``REPLY_REJECTED``."""
+    obj = _parse_json_object(text)
+    if set(obj) != {"concepts", "no_result_reason"}:
+        raise _reject("the reply must be an object with exactly the keys 'concepts' and 'no_result_reason'")
+    concepts = _parse_concepts(obj["concepts"], inventory_ids, CONCEPT_KEYS_V3, TEXT_LIMITS_V3, 0, n)
+    reason = obj["no_result_reason"]
+    if not isinstance(reason, str):
+        raise _reject("no_result_reason must be a string")
+    if concepts:
+        return {"concepts": concepts, "no_result_reason": None}
+    return {"concepts": [], "no_result_reason": _text(reason, "no_result_reason", NO_RESULT_LIMIT)}
+
+
+def parse_reply_for(req: ProposalRequest, text: str) -> Dict[str, Any]:
+    """Parses a reply by the request's prompt version. v2 replies hold exactly one concept."""
+    if req.prompt_version == PROMPT_VERSION_V3:
+        return parse_reply_v3(text, req.inventory_ids, req.max_concepts)
+    return {"concepts": [parse_reply_v2(text, req.inventory_ids)], "no_result_reason": None}

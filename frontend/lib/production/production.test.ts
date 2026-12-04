@@ -364,6 +364,29 @@ describe("a saved remnant becomes stock", () => {
     expect(pieces.map((p) => p.piece_id)).not.toContain("SCR-DEMO01#1");
   });
 
+  it("cutting the remnant again (the same piece discovery offers) records it as the source and keeps the original scrap as the root", () => {
+    const scraps = [scrap()];
+    const first = draftFromFixture(inventoryFingerprint(buildPlanningInventory(scraps, [], []).pieces)).draft;
+    const stock = buildPlanningInventory(scraps, first.remnants, first.cuts).pieces;
+    const target = stock.find((p) => p.kind === "remnant")!;
+    // the engine's response for the next plan, with the saved remnant as the piece it was given
+    const next = JSON.parse(JSON.stringify(RESPONSE).replaceAll("SCR-DEMO01#1", target.piece_id)) as AllocationResponse;
+    const fp = inventoryFingerprint(stock);
+    const { draft, problems } = buildDraft({ plan: next, sent: [target], fingerprint: fp, planId: planIdFor(fp, [target.piece_id], ["b"], {}), createdAt: NOW });
+    expect(problems).toEqual([]);
+    expect(draft.cuts).toEqual([expect.objectContaining({ piece_id: target.piece_id, kind: "remnant", root_scrap_id: "SCR-DEMO01" })]);
+    expect(draft.remnants.length).toBeGreaterThan(0);
+    for (const r of draft.remnants) {
+      expect(r.lineage.source_piece_id).toBe(target.piece_id);
+      expect(r.lineage.chain[0]).toBe(target.piece_id);
+      expect(r.lineage.root_scrap_id).toBe("SCR-DEMO01");
+      expect(r.measurement.measured).toBe(false);
+      expect(first.remnants.map((x) => x.id)).not.toContain(r.id);
+    }
+    // and the store would accept it on top of the first plan
+    expect(decideCommit({ scraps, remnants: first.remnants, cuts: first.cuts }, draft)).toEqual({ ok: true });
+  });
+
   it("chains the offsets: a remnant cut from a saved remnant is placed in the ORIGINAL scrap's frame", () => {
     const scraps = [scrap()];
     const { draft } = draftFromFixture(inventoryFingerprint(buildPlanningInventory(scraps, [], []).pieces));

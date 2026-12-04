@@ -71,7 +71,10 @@ class MaterialIn(BaseModel):
     flute_dir: Optional[Literal["length", "width"]] = None
     # Slot clearance measured with a cut test-fit sample; None = use the design default
     fit_clearance_mm: Optional[float] = Field(None, ge=0.0, le=2.0)
-
+    # Where the size, outline and excluded regions come from. "user_entered": typed by the user (whether they measured it is not
+    # recorded). "derived_from_cut_layout": a saved remnant whose geometry Offcut derived from a planned cut; it is NOT measured.
+    # The client says which; it changes only how the piece is described, never how it is placed or checked.
+    measurement_source: Literal["user_entered", "derived_from_cut_layout"] = "user_entered"
     @model_validator(mode="after")
     def normalise_shape(self) -> "MaterialIn":
         dx = dy = 0.0

@@ -1,13 +1,46 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import type { AllocationResponse } from "@/lib/allocationApi";
+import Icon from "@/components/ui/Icon";
+import type { AllocPiece, AllocationResponse } from "@/lib/allocationApi";
+import { dims } from "@/lib/format";
 import { chainSteps, type ChainStep } from "@/lib/production/chain";
 import type { PlanningPiece } from "@/lib/production/inventory";
 import { productColour } from "./colours";
 
 const cm2 = (mm2: number) => `${(mm2 / 100).toFixed(1)} cm²`;
+
+/** The engine's length x width of a piece. For a polygon those are its bounding box (allocation.py), so it is labelled as one. */
+export function pieceSize(p: Pick<AllocPiece, "length_mm" | "width_mm" | "outline_mm">): string {
+  return `${dims(p.length_mm, p.width_mm)}${p.outline_mm ? " bounding box" : ""}`;
+}
+
+/** A horizontal strip of steps. The scroll hint is shown only while the strip is wider than its container. */
+function Filmstrip({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLOListElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    measure();
+    window.addEventListener("resize", measure);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    return () => { window.removeEventListener("resize", measure); ro?.disconnect(); };
+  }, []);
+  return (
+    <div className="chain-filmstrip">
+      <ol ref={ref} className="chain-filmstrip__list" aria-label={label}>{children}</ol>
+      {overflows && (
+        <p className="chain-filmstrip__scroll-hint" data-testid="chain-scroll-hint">
+          Scroll sideways for more steps <Icon name="arrowRight" size={14} />
+        </p>
+      )}
+    </div>
+  );
+}
 
 function StepOriginBadge({ step }: { step: ChainStep }) {
   if (step.origin === "original") return <Badge tone="neutral">Original stock</Badge>;
@@ -58,6 +91,7 @@ function Step({ step, last }: { step: ChainStep; last: boolean }) {
         <div>
           <strong className="mono">{step.piece.id}</strong>
           <div><StepOriginBadge step={step} /></div>
+          <div className="chain-step__size mono" data-testid="chain-step-size">{pieceSize(step.piece)}</div>
         </div>
       </div>
       <StepDrawing step={step} uid={uid} />
@@ -77,14 +111,20 @@ function Step({ step, last }: { step: ChainStep; last: boolean }) {
             <li key={o.piece.id}>
               <span className="mono">{o.piece.id}</span>{" "}
               {o.state === "next_cut" ? <Badge tone="accent">Cut in step {step.position + 1}</Badge> : <Badge tone="ok">Remnant, available</Badge>}{" "}
-              <span className="muted">{cm2(o.piece.usable_area_mm2)} usable</span>
+              <span className="muted">{cm2(o.piece.usable_area_mm2)} usable · <span className="mono" data-testid="chain-output-size">{pieceSize(o.piece)}</span></span>
             </li>
           ))}
         </ul>
       )}
       {dropped.length > 0 && <p className="chain-step__note muted">{dropped.length} leftover region(s) are too small or too complex to keep as stock.</p>}
       {step.excluded.length > 0 && <p className="chain-step__note muted">{step.excluded.length} excluded region(s): damage, a hole, or material already cut.</p>}
-      {!last && kept.some((o) => o.state === "next_cut") && <span className="chain-step__arrow" aria-hidden>↓</span>}
+      {!last && kept.some((o) => o.state === "next_cut") && (
+        <>
+          {/* CSS shows one of these: the across arrow when steps sit side by side, the down arrow when they stack */}
+          <span className="chain-step__arrow chain-step__arrow--across" data-testid="chain-next-across" aria-hidden>→</span>
+          <span className="chain-step__arrow chain-step__arrow--down" data-testid="chain-next-down" aria-hidden>↓</span>
+        </>
+      )}
     </li>
   );
 }
@@ -109,12 +149,31 @@ export default function ReuseChain({ plan, sent = [] }: { plan: AllocationRespon
       </ul>
       {roots.map((rootId) => {
         const own = steps.filter((s) => s.root_id === rootId);
+        const uncut = own.filter((s) => !s.operation);
+        const cut = own.filter((s) => s.operation);
         return (
           <section key={rootId} aria-label={`Chain from ${rootId}`}>
             {roots.length > 1 && <h3 className="chain-root">From <span className="mono">{rootId}</span></h3>}
-            <ol className="chain" aria-label={`Reuse chain from ${rootId}`}>
-              {own.map((s, i) => <Step key={s.key} step={s} last={i === own.length - 1} />)}
-            </ol>
+            {cut.length > 0 && (
+              <Filmstrip label={`Reuse chain from ${rootId}`}>
+                {cut.map((s, i) => <Step key={s.key} step={s} last={i === cut.length - 1} />)}
+              </Filmstrip>
+            )}
+            {/* stock sent to the engine and not cut: listed, not drawn as a step, so the chain shows only what is cut */}
+            {uncut.length > 0 && (
+              <div className="uncut-stock">
+                <h4 className="uncut-stock__title">Not cut in this plan</h4>
+                <ul className="uncut-stock__list" aria-label={`Stock from ${rootId} not cut in this plan`}>
+                  {uncut.map((s) => (
+                    <li key={s.key} className="uncut-stock__item" data-testid="uncut-stock">
+                      <span className="mono">{s.piece.id}</span>
+                      <span className="mono muted">{pieceSize(s.piece)}</span>
+                      <span className="muted">all of it stays available</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
         );
       })}

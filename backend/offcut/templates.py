@@ -74,6 +74,9 @@ class DesignTemplate:
     # Part axis ("u" or "v") the corrugation flutes must run along, per part ID.
     # Used only when the sheet's flute direction is known.
     flute_axis: Dict[str, str] = field(default_factory=dict)
+    # Material ids each part may be cut from, per part ID (flat-sheet/2 ``sources``). A part not listed may go on any
+    # sheet it is given. The placer honours it and the independent validator re-checks it from the output.
+    part_sources: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
     # Digital checks are not physical tests. Becomes "tested" only with recorded physical evidence.
     physical_validation: str = "untested"
     disclaimer: str = PROTOTYPE_DISCLAIMER

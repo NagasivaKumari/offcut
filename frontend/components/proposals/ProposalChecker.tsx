@@ -7,8 +7,10 @@ import Icon from "@/components/ui/Icon";
 import { EmptyState, ErrorState, Loading, Notice } from "@/components/ui/States";
 import { ApiError, evaluateProposals, getProposalPrompt, type CompileOptions, type ProposalResult } from "@/lib/api";
 import { dims } from "@/lib/format";
-import { usePreferences, useProposalBatch, useScraps, useStore } from "@/lib/hooks";
-import { payloadsFor } from "@/lib/materials";
+import { usePreferences, useProposalBatch, useRemnants, useScraps, useStore } from "@/lib/hooks";
+import { MAX_SHEETS_TOTAL } from "@/lib/materials";
+import { buildPlanningInventory } from "@/lib/production/inventory";
+import { sourceKind } from "@/lib/discovery/componentMap";
 import { loadDemoScenario } from "@/lib/proposals/demo";
 import { parseProposalInput } from "@/lib/proposals/parseInput";
 import { revisionFor, useStockClasses } from "@/lib/proposals/useStockClasses";
@@ -16,10 +18,10 @@ import { BATCH_VERSION, StorageError, type InventorySource, type ProposalBatch, 
 import ProposalReport from "./ProposalReport";
 import StockClasses from "./StockClasses";
 
-const MAX_COPIES_PER_SCRAP = 20;
 
 export default function ProposalChecker() {
   const scraps = useScraps();
+  const remnants = useRemnants();
   const prefs = usePreferences();
   const stored = useProposalBatch();
   const { store, changed } = useStore();
@@ -49,19 +51,25 @@ export default function ProposalChecker() {
     reportRef.current?.querySelector<HTMLElement>("#report-title")?.focus({ preventScroll: true });
   }, [checkedAt]);
 
-  // The material set is known once the scraps are read. The stock classes (and their revision) are read for it.
-  const scrapMaterials = useMemo(
-    () => (scraps.status === "ready" ? payloadsFor(scraps.data.scraps.map((s) => s.id), scraps.data.scraps, MAX_COPIES_PER_SCRAP) : null),
-    [scraps],
+  // The material set is known once the scraps and the saved remnants and cuts are read: the same stock Production Plan and Discover
+  // Designs use, one physical piece per material (SCR-…#n, RMN-…), never a piece a saved plan has cut. A proposal can then name its
+  // source pieces by the ids the plan will use. The stock classes (and their revision) are read for it.
+  const stock = useMemo(
+    () => (scraps.status === "ready" && remnants.status === "ready"
+      ? buildPlanningInventory(scraps.data.scraps, remnants.data.remnants, remnants.data.cuts).pieces.map((p) => p.payload) : null),
+    [scraps, remnants],
   );
+  const scrapMaterials = useMemo(() => (stock === null ? null : stock.slice(0, MAX_SHEETS_TOTAL)), [stock]);
+  const leftOut = stock === null ? 0 : stock.length - (scrapMaterials?.length ?? 0);
   const inventory: InventorySource = choice ?? (scrapMaterials && scrapMaterials.length > 0 ? "scraps" : "demo");
   const materialsOrNull = scrapMaterials === null ? null : inventory === "demo" ? demo.materials : scrapMaterials;
   const stockClasses = useStockClasses(materialsOrNull);
 
-  if (scraps.status === "loading" || prefs.status === "loading" || stored.status === "loading" || materialsOrNull === null || scrapMaterials === null) {
-    return <Loading label="Opening your scraps…" />;
-  }
   if (scraps.status === "error") return <ErrorState message={scraps.error} />;
+  if (remnants.status === "error") return <ErrorState message={remnants.error} />;
+  if (scraps.status === "loading" || remnants.status === "loading" || prefs.status === "loading" || stored.status === "loading" || materialsOrNull === null || scrapMaterials === null) {
+    return <Loading label="Opening your scraps and remnants…" />;
+  }
   if (prefs.status === "error") return <ErrorState message={prefs.error} />;
 
   const materials = materialsOrNull;
@@ -148,7 +156,7 @@ export default function ProposalChecker() {
   const edited = latest !== null && checkedText !== null && text !== checkedText;
   const inputShown = latest === null || inputOpen;
   const inventoryLabel = shown
-    ? shown.inventory === "demo" ? demo.inventoryLabel : `your scraps (${shown.materials.length} record${shown.materials.length === 1 ? "" : "s"})`
+    ? shown.inventory === "demo" ? demo.inventoryLabel : `your stock (${shown.materials.length} piece${shown.materials.length === 1 ? "" : "s"})`
     : "";
 
   const inputs = (
@@ -162,7 +170,7 @@ export default function ProposalChecker() {
               onChange={() => setChoice("scraps")} />
             <span>
               <strong>My scraps</strong>{" "}
-              <span className="muted">{scrapMaterials.length === 0 ? "none available yet" : `${scrapMaterials.length} record${scrapMaterials.length === 1 ? "" : "s"}`}</span>
+              <span className="muted">{scrapMaterials.length === 0 ? "none available yet" : `and saved remnants: ${scrapMaterials.length} uncut piece${scrapMaterials.length === 1 ? "" : "s"}`}</span>
             </span>
           </label>
           <label className="choice">
@@ -177,11 +185,19 @@ export default function ProposalChecker() {
           <ul className="inventory-list" aria-label="Material used for the check">
             {materials.map((m) => (
               <li key={m.id}>
-                <span>{m.name}</span>
+                <span>{m.name} <span className="code">{m.id}</span>
+                  {inventory === "scraps" && <span className="muted small"> {sourceKind(m.id) === "remnant" ? "saved remnant, derived from a cut layout, not measured" : "original scrap"}</span>}
+                </span>
                 <span className="mono">{dims(m.length_mm, m.width_mm, m.thickness_mm)} × {m.quantity}</span>
               </li>
             ))}
           </ul>
+        )}
+        {inventory === "scraps" && leftOut > 0 && (
+          <Notice tone="warn" title={`${leftOut} piece(s) left out.`}>The engine checks at most {MAX_SHEETS_TOTAL} pieces at once; the first {MAX_SHEETS_TOTAL} by id are used.</Notice>
+        )}
+        {inventory === "scraps" && materials.length > 0 && (
+          <p className="hint">Pieces cut by a saved production plan are not listed. A flat-sheet/2 part may name the pieces it is cut from in <code className="code">sources</code>, using the ids above.</p>
         )}
         {inventory === "demo" && (
           <Notice tone="neutral" title="Demo data.">{demo.note}</Notice>
@@ -194,7 +210,9 @@ export default function ProposalChecker() {
         <p className="muted">
           A proposal is a design described as data (format <code className="code">flat-sheet/1</code> or{" "}
           <code className="code">flat-sheet/2</code>, which names one of the stock classes above). It can come from a person, a script or an
-          assistant of your choice. Offcut does not call any AI service and does not know who wrote what you paste.
+          assistant of your choice. This page does not call any AI service, and Offcut does not know who wrote what you paste. One product
+          uses one stock class: a proposal whose parts name pieces of different materials or thicknesses is refused, because no joining
+          method between them has been validated.
         </p>
         <div className="row">
           <button type="button" className="btn btn--secondary" onClick={makePrompt} disabled={busyNow || materials.length === 0}>

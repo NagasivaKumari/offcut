@@ -68,6 +68,15 @@ describe("buildTrails", () => {
     expect(t.broken).toBe(false);
   });
 
+  it("names each earlier plan and saved remnant once: the id is in `id`, never repeated in the title or detail", () => {
+    const [t] = buildTrails(renamed, [sentB], [recA, recB], []);
+    for (const s of t.stages.filter((x) => x.id)) {
+      expect(`${s.title} ${s.detail}`).not.toContain(s.id);
+    }
+    expect(t.stages[1].title).toBe("Earlier plan");
+    expect(t.stages[2].detail).toContain(`${(recA.usable_area_mm2 / 100).toFixed(1)} cm² usable`);
+  });
+
   it("marks the history as broken when an earlier record is missing, instead of inventing it", () => {
     const [t] = buildTrails(renamed, [sentB], [recB], []);
     expect(t.broken).toBe(true);

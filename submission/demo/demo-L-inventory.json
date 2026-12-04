@@ -1,0 +1,17 @@
+[
+  {
+    "id": "demo-L",
+    "name": "Moving-box offcut (L, damaged)",
+    "category": "corrugated_cardboard",
+    "length_mm": 420,
+    "width_mm": 297,
+    "thickness_mm": 4.0,
+    "quantity": 1,
+    "outline_mm": [[0, 0], [420, 0], [420, 150], [200, 150], [200, 297], [0, 297]],
+    "damaged_mm": [
+      [[30, 30], [60, 30], [60, 60], [30, 60]],
+      [[380, 0], [420, 0], [420, 30], [380, 30]]
+    ],
+    "flute_dir": "length"
+  }
+]

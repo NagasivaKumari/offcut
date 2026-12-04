@@ -49,6 +49,9 @@ MAX_ASSEMBLY_ENTRIES = 200            # the compiler enforces the tighter 64-ins
 COORD_MAX_MM = 2000.0
 
 _STOCK_GROUP_RE = re.compile(r"^(G[0-9]{1,2}|sc-[0-9a-f]{12})$")
+# A source piece: the id of one material in the request (a scrap piece "SCR-ABC123#1" or a saved remnant "RMN-...").
+_SOURCE_ID_RE = re.compile(r"^[A-Za-z0-9_.#/-]{1,64}$")
+MAX_SOURCES_PER_PART = 20
 _SLOT_ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,15}$")
 _SLOT_WIDTH_REFUSAL = ("slot width is derived from the mating thickness and the configured clearance; do not state it")
 
@@ -132,12 +135,29 @@ class PartV2(_Strict):
     slots: List[SlotV2] = Field(default_factory=list, max_length=MAX_SLOTS_PER_PART)
     grain: Grain = "any"
     holes: Optional[List[Any]] = None                 # planned: refused while set
+    # The material ids this part may be cut from. None: any piece of the stock class. Every copy of the part is placed
+    # on exactly one of these pieces, or reported unplaced. None when absent, so a proposal without sources keeps its ID.
+    sources: Optional[List[str]] = Field(None, min_length=1, max_length=MAX_SOURCES_PER_PART)
 
     @field_validator("id")
     @classmethod
     def valid_id(cls, v: str) -> str:
         if not _PART_ID_RE.match(v):
             raise ValueError("part id must be 1 to 16 characters: capital letter first, then capitals, digits or _")
+        return v
+
+    @field_validator("sources")
+    @classmethod
+    def valid_sources(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return v
+        for s in v:
+            if not _SOURCE_ID_RE.match(s):
+                raise ValueError("each source must be a material id from the request (1 to 64 letters, digits, _ . # / -)")
+        dup = sorted({s for s in v if v.count(s) > 1})
+        if dup:
+            raise PydanticCustomError("source_duplicate", "sources must be unique within a part; repeated: {dup}",
+                                      {"dup": ", ".join(dup)})
         return v
 
     @field_validator("label")

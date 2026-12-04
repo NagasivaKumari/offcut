@@ -431,7 +431,10 @@ def place_design(
                        and o.solid.symmetric_difference(q.solid).area < 1e-9 for q in orientations):
                 orientations.append(o)
         flute_axis = design.flute_axis.get(part.part_id)
+        allowed = design.part_sources.get(part.part_id)
         for sheet in sheets:
+            if allowed is not None and sheet.info.material_id not in allowed:
+                continue                    # the part names its source pieces; no other sheet is tried
             best: Optional[Tuple[float, float, Oriented]] = None
             for o in orientations:
                 if not allowed_for_flute(o.deg, flute_axis, sheet.info.flute_dir):
@@ -460,6 +463,8 @@ def place_design(
         part_by_instance, placed, unplaced,
         [(s.width_mm, s.height_mm, s.outline, s.damaged, s.flute_dir) for s in sheets_info], settings,
         flute_axis={iid: design.flute_axis.get(p.part_id) for iid, p in instances},
+        sheet_material_ids=[s.material_id for s in sheets_info],
+        sources={iid: frozenset(design.part_sources[p.part_id]) for iid, p in instances if p.part_id in design.part_sources},
     )
     _fill_sheet_stats(sheets_info, placed, part_by_instance, settings, layout_extras)
 

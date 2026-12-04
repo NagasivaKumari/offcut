@@ -201,7 +201,7 @@ def root_pieces(materials: Sequence[MaterialIn]) -> List[Piece]:
                 category=m.category, thickness_mm=m.thickness_mm, flute_dir=m.flute_dir, length_mm=m.length_mm,
                 width_mm=m.width_mm, outline=[tuple(p) for p in m.outline_mm] if m.outline_mm else None,
                 excluded=[[tuple(p) for p in r] for r in m.damaged_mm], origin_in_parent=(0.0, 0.0),
-                origin_in_root=(0.0, 0.0), produced_by=None, measurement_source="user_entered",
+                origin_in_root=(0.0, 0.0), produced_by=None, measurement_source=m.measurement_source,
             ))
     return out
 

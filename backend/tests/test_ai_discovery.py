@@ -355,7 +355,16 @@ def test_the_application_module_has_no_test_double_and_does_not_import_the_sdk_a
     assert "from .api" not in src and "import tests" not in src
 
 
-def test_no_route_can_call_the_provider_today():
+def test_the_only_route_that_can_call_a_provider_is_the_gated_v2_run():
+    """Replaces "no route can call the provider today" (2026-12-04): the gated discover-v2 run route now exists. This v1
+    module is still reachable from no route; only ``ai_api.ai_run`` can load a transport, and it is refused unless the
+    operator enabled it (tests in test_ai_api.py)."""
     import main
-    paths = {getattr(r, "path", "") for r in main.app.routes}
-    assert not any("ai" in p.split("/")[-1] and "discover" in p for p in paths if p != "/api/v2/discover")
+    import offcut.ai_api as A
+    reach = {getattr(r, "path", "") for r in main.app.routes if getattr(getattr(r, "endpoint", None), "__module__", "") == A.__name__}
+    assert reach == {"/api/v2/ai/discover/preview", "/api/v2/ai/discover/run", "/api/v2/ai/runs", "/api/v2/ai/runs/evaluate"}
+    for r in main.app.routes:
+        mod = getattr(getattr(r, "endpoint", None), "__module__", "") or ""
+        assert mod in ("main", A.__name__) or not mod.startswith("offcut.ai")
+    src = Path(A.__file__).read_text(encoding="utf-8")
+    assert "from .ai_discovery import" in src and "discover(" not in src.replace("discover/", "")   # v1 discover() is never called

@@ -41,6 +41,7 @@ from placement import (
 )
 from svg_export import part_fab_svg, preview_svg
 from offcut.api import routes as v2_routes
+from offcut.ai_api import routes as ai_routes
 
 
 # ---------------------------------------------------------------------------
@@ -228,6 +229,7 @@ routes = [
     Route("/api/svg/preview/all", download_preview, methods=["GET"]),
     Route("/api/svg/{part_id}", download_svg, methods=["GET"]),
     *v2_routes,
+    *ai_routes,
 ]
 
 middleware = [

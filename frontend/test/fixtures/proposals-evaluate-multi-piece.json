@@ -1,0 +1,1936 @@
+{
+ "request": {
+  "materials": [
+   {
+    "id": "SCR-AAAAAA#1",
+    "name": "Box flap",
+    "category": "corrugated_cardboard",
+    "length_mm": 140,
+    "width_mm": 70,
+    "thickness_mm": 4.0,
+    "quantity": 1
+   },
+   {
+    "id": "RMN-0000000000000a",
+    "name": "Remnant of SCR-CCCCCC (op1, plan aaaaaa)",
+    "category": "corrugated_cardboard",
+    "length_mm": 200,
+    "width_mm": 150,
+    "thickness_mm": 4.0,
+    "quantity": 1,
+    "outline_mm": [
+     [
+      0,
+      0
+     ],
+     [
+      200,
+      0
+     ],
+     [
+      200,
+      70
+     ],
+     [
+      70,
+      70
+     ],
+     [
+      70,
+      150
+     ],
+     [
+      0,
+      150
+     ]
+    ],
+    "damaged_mm": [
+     [
+      [
+       20,
+       90
+      ],
+      [
+       50,
+       90
+      ],
+      [
+       50,
+       130
+      ],
+      [
+       20,
+       130
+      ]
+     ]
+    ]
+   },
+   {
+    "id": "SCR-BBBBBB#1",
+    "name": "Spare lid",
+    "category": "corrugated_cardboard",
+    "length_mm": 140,
+    "width_mm": 70,
+    "thickness_mm": 4.0,
+    "quantity": 1
+   }
+  ],
+  "proposals": [
+   {
+    "schema": "flat-sheet/2",
+    "name": "Pen and brush cross divider",
+    "purpose": "A small cross divider that splits a pot or box into four compartments.",
+    "use_context": "Desk pot or drawer",
+    "function": {
+     "action": "separate",
+     "objects": [
+      "pens",
+      "brushes"
+     ]
+    },
+    "rationale": "Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+    "stock_group": "sc-b130f378fa26",
+    "material_family_hint": "corrugated_cardboard",
+    "parts": [
+     {
+      "id": "PANEL_A",
+      "label": "Panel A (slot opens on its lower edge)",
+      "quantity": 1,
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        120,
+        50
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_min",
+        "at_mm": 60.0,
+        "depth_mm": 25.0
+       }
+      ],
+      "sources": [
+       "SCR-AAAAAA#1"
+      ]
+     },
+     {
+      "id": "PANEL_B",
+      "label": "Panel B (slot opens on its upper edge)",
+      "quantity": 1,
+      "outline_mm": [
+       [
+        0,
+        0
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        120,
+        50
+       ],
+       [
+        0,
+        50
+       ]
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "edge": "v_max",
+        "at_mm": 60.0,
+        "depth_mm": 25.0
+       }
+      ],
+      "sources": [
+       "RMN-0000000000000a"
+      ]
+     }
+    ],
+    "assembly": [
+     {
+      "instance": "PANEL_A",
+      "u_axis": "x",
+      "v_axis": "y",
+      "n_axis": "z",
+      "n_offset_mm": 58.0
+     },
+     {
+      "instance": "PANEL_B",
+      "u_axis": "z",
+      "v_axis": "y",
+      "n_axis": "x",
+      "n_offset_mm": 58.0
+     }
+    ],
+    "joints": [
+     {
+      "id": "j1",
+      "type": "cross_lap",
+      "a": "PANEL_A/s1",
+      "b": "PANEL_B/s1",
+      "seat": "mutual_bottoms",
+      "insert": "-y"
+     }
+    ],
+    "functional_checks": [
+     {
+      "id": "f1",
+      "kind": "object_fits",
+      "object": "illustrative 40 mm pen bundle box",
+      "box_mm": [
+       40,
+       40,
+       40
+      ],
+      "at_mm": [
+       9,
+       0,
+       9
+      ],
+      "up_axis": "+y",
+      "support": "none",
+      "clearance_mm": 0.2
+     }
+    ],
+    "assembly_steps": [
+     "Cut both strips and all slots.",
+     "Hold Panel B upright with its slot opening upward.",
+     "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+    ],
+    "assumptions": [
+     "The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+    ]
+   }
+  ],
+  "settings": {
+   "clearance_mm": 3.0,
+   "edge_margin_mm": 5.0,
+   "rotations": [
+    0,
+    90,
+    180,
+    270
+   ]
+  }
+ },
+ "response": {
+  "provenance": {
+   "kind": "imported",
+   "claimed_origin": "",
+   "statement": "Imported proposal. Offcut did not generate it and cannot verify who or what did. Offcut only compiles and checks it."
+  },
+  "stock_groups": {
+   "groups": [
+    {
+     "stock_class_id": "sc-b130f378fa26",
+     "label": "G1",
+     "group": "G1",
+     "category": "corrugated_cardboard",
+     "thickness_mm": 4.0,
+     "process": {
+      "kind": "knife",
+      "slot_clearance_total_mm": 0.2,
+      "slot_clearance_basis": "process_default"
+     },
+     "material_ids": [
+      "SCR-AAAAAA#1",
+      "RMN-0000000000000a",
+      "SCR-BBBBBB#1"
+     ],
+     "pieces": 3,
+     "thickness_provenance": "measured",
+     "fit_clearance_ignored": []
+    }
+   ],
+   "unmeasured_material_ids": [],
+   "inventory_revision": "inv-9bbce8986870",
+   "rule": "One stock class per category, measured thickness (0.01 mm) and cutting process. Labels G1, G2, ... are numbered by increasing thickness, then category, and are valid only for this inventory_revision."
+  },
+  "counts": {
+   "proposed": 1,
+   "schema_valid": 1,
+   "compiled": 1,
+   "verified": 1,
+   "by_stage": {
+    "rejected": 0,
+    "compiled": 0,
+    "parts_fit_stock": 0,
+    "layout_verified": 0,
+    "joints_verified": 1
+   },
+   "rejected": {
+    "schema": 0,
+    "compile": 0,
+    "material": 0
+   }
+  },
+  "results": [
+   {
+    "index": 0,
+    "name": "Pen and brush cross divider",
+    "schema": "flat-sheet/2",
+    "source": "imported",
+    "status": "verified",
+    "failed_at": null,
+    "design_id": "imported:d23787185fc7226e",
+    "verification": {
+     "stage": "joints_verified",
+     "label": "Joints verified (each joint on its own)",
+     "meaning": "In addition to every earlier check, each declared joint was checked on its own and passed: the pieces engage, seat and can be inserted along the declared direction, pairwise and with every other piece in place. No assembly order was searched, and strength and stability are not assessed.",
+     "verified": true,
+     "failed_checks": [],
+     "transitions": [
+      {
+       "from": "rejected",
+       "to": "compiled",
+       "requires": [
+        "C1",
+        "C2",
+        "C3"
+       ],
+       "passed": true,
+       "missing": []
+      },
+      {
+       "from": "compiled",
+       "to": "parts_fit_stock",
+       "requires": [
+        "C4",
+        "C9"
+       ],
+       "passed": true,
+       "missing": []
+      },
+      {
+       "from": "parts_fit_stock",
+       "to": "layout_verified",
+       "requires": [
+        "C5",
+        "C7"
+       ],
+       "passed": true,
+       "missing": []
+      },
+      {
+       "from": "layout_verified",
+       "to": "joints_verified",
+       "requires": [
+        "C6"
+       ],
+       "passed": true,
+       "missing": []
+      }
+     ],
+     "checks_run": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9"
+     ],
+     "checks_not_run": []
+    },
+    "compile_options": {
+     "stock_group": "sc-b130f378fa26",
+     "stock_class_id": "sc-b130f378fa26",
+     "stock_label": "G1",
+     "category": "corrugated_cardboard",
+     "thickness_mm": 4.0,
+     "process": {
+      "kind": "knife",
+      "slot_clearance_total_mm": 0.2,
+      "slot_clearance_basis": "process_default"
+     },
+     "inventory_revision": "inv-9bbce8986870",
+     "min_feature_mm": 4.0,
+     "min_feature_source": "provisional default: equal to the material thickness (an untested rule of thumb)",
+     "slot_clearance_mm": 0.2,
+     "slot_clearance_total_mm": 0.2,
+     "slot_clearance_basis": "process_default"
+    },
+    "findings": [],
+    "compatibility": {
+     "design_id": "imported:d23787185fc7226e",
+     "verdict": "compatible",
+     "summary": "Pen and brush cross divider fits the selected material.",
+     "findings": [
+      {
+       "code": "THICKNESS_OK",
+       "severity": "info",
+       "message": "Box flap: thickness 4 mm matches the 4 mm design thickness.",
+       "material_id": "SCR-AAAAAA#1",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "CATEGORY_NOTE",
+       "severity": "info",
+       "message": "Box flap: cardboard thickness varies across a sheet and compresses at joints. Measure it in several places; the slot fit is unverified.",
+       "material_id": "SCR-AAAAAA#1",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "THICKNESS_OK",
+       "severity": "info",
+       "message": "Remnant of SCR-CCCCCC (op1, plan aaaaaa): thickness 4 mm matches the 4 mm design thickness.",
+       "material_id": "RMN-0000000000000a",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "CATEGORY_NOTE",
+       "severity": "info",
+       "message": "Remnant of SCR-CCCCCC (op1, plan aaaaaa): cardboard thickness varies across a sheet and compresses at joints. Measure it in several places; the slot fit is unverified.",
+       "material_id": "RMN-0000000000000a",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "THICKNESS_OK",
+       "severity": "info",
+       "message": "Spare lid: thickness 4 mm matches the 4 mm design thickness.",
+       "material_id": "SCR-BBBBBB#1",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "CATEGORY_NOTE",
+       "severity": "info",
+       "message": "Spare lid: cardboard thickness varies across a sheet and compresses at joints. Measure it in several places; the slot fit is unverified.",
+       "material_id": "SCR-BBBBBB#1",
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      },
+      {
+       "code": "FITS",
+       "severity": "info",
+       "message": "All 2 parts were placed on 2 sheet(s) and the independent validator confirmed containment, no overlap and 3 mm clearance.",
+       "material_id": null,
+       "part_id": null,
+       "measured": null,
+       "limit": null,
+       "unit": null
+      }
+     ],
+     "usable_material_ids": [
+      "SCR-AAAAAA#1",
+      "RMN-0000000000000a",
+      "SCR-BBBBBB#1"
+     ],
+     "excluded_material_ids": [],
+     "placement": {
+      "success": true,
+      "status": "complete",
+      "design_id": "imported:d23787185fc7226e",
+      "method": "Shape-aware bottom-left heuristic: real part outlines, rotations 0/90/180/270 degrees, configurable clearance. Not an optimal nesting.",
+      "disclaimer": "A valid layout means the outlines do not overlap and respect the stated margins. It does not establish physical stability or that the material suits the design.",
+      "clearance_mm": 3.0,
+      "edge_margin_mm": 5.0,
+      "sheets": [
+       {
+        "index": 0,
+        "material_id": "SCR-AAAAAA#1",
+        "material_name": "Box flap",
+        "copy_number": 1,
+        "width_mm": 140.0,
+        "height_mm": 70.0,
+        "thickness_mm": 4.0,
+        "outline": null,
+        "damaged": [],
+        "flute_dir": null,
+        "offcuts": [],
+        "parts_placed": 1,
+        "part_area_mm2": 5895.0,
+        "utilization": 0.60153,
+        "unused_regions": [
+         {
+          "exterior": [
+           [
+            5.0,
+            65.0
+           ],
+           [
+            135.0,
+            65.0
+           ],
+           [
+            135.0,
+            5.0
+           ],
+           [
+            125.0,
+            5.0
+           ],
+           [
+            125.0,
+            55.0
+           ],
+           [
+            5.0,
+            55.0
+           ],
+           [
+            5.0,
+            65.0
+           ]
+          ],
+          "holes": []
+         },
+         {
+          "exterior": [
+           [
+            62.9,
+            5.0
+           ],
+           [
+            62.9,
+            30.0
+           ],
+           [
+            67.1,
+            30.0
+           ],
+           [
+            67.1,
+            5.0
+           ],
+           [
+            62.9,
+            5.0
+           ]
+          ],
+          "holes": []
+         }
+        ]
+       },
+       {
+        "index": 1,
+        "material_id": "RMN-0000000000000a",
+        "material_name": "Remnant of SCR-CCCCCC (op1, plan aaaaaa)",
+        "copy_number": 1,
+        "width_mm": 200.0,
+        "height_mm": 150.0,
+        "thickness_mm": 4.0,
+        "outline": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          200.0,
+          0.0
+         ],
+         [
+          200.0,
+          70.0
+         ],
+         [
+          70.0,
+          70.0
+         ],
+         [
+          70.0,
+          150.0
+         ],
+         [
+          0.0,
+          150.0
+         ]
+        ],
+        "damaged": [
+         [
+          [
+           20.0,
+           90.0
+          ],
+          [
+           50.0,
+           90.0
+          ],
+          [
+           50.0,
+           130.0
+          ],
+          [
+           20.0,
+           130.0
+          ]
+         ]
+        ],
+        "flute_dir": null,
+        "offcuts": [
+         {
+          "x_mm": 130.0,
+          "y_mm": 0.0,
+          "length_mm": 70.0,
+          "width_mm": 70.0
+         }
+        ],
+        "parts_placed": 1,
+        "part_area_mm2": 5895.0,
+        "utilization": 0.32038,
+        "unused_regions": [
+         {
+          "exterior": [
+           [
+            64.99397001764804,
+            144.99397001764802
+           ],
+           [
+            64.99397001764804,
+            70.0
+           ],
+           [
+            65.01807542030024,
+            69.50932325672582
+           ],
+           [
+            65.09015948005195,
+            69.02337199872056
+           ],
+           [
+            65.2095279880026,
+            68.5468262022468
+           ],
+           [
+            65.37503136016718,
+            68.084275263831
+           ],
+           [
+            65.58507570859838,
+            67.64017380186618
+           ],
+           [
+            65.8376381913989,
+            67.21879875620161
+           ],
+           [
+            66.13028649379466,
+            66.82420819887406
+           ],
+           [
+            66.46020225265575,
+            66.46020225265575
+           ],
+           [
+            66.82420819887406,
+            66.13028649379466
+           ],
+           [
+            67.21879875620161,
+            65.8376381913989
+           ],
+           [
+            67.64017380186618,
+            65.58507570859838
+           ],
+           [
+            68.084275263831,
+            65.37503136016718
+           ],
+           [
+            68.54682620224679,
+            65.2095279880026
+           ],
+           [
+            69.02337199872056,
+            65.09015948005195
+           ],
+           [
+            69.50932325672582,
+            65.01807542030024
+           ],
+           [
+            70.0,
+            64.99397001764804
+           ],
+           [
+            194.99397001764802,
+            64.99397001764804
+           ],
+           [
+            194.99397001764802,
+            5.006029982351963
+           ],
+           [
+            5.006029982351963,
+            5.006029982351963
+           ],
+           [
+            5.006029982351963,
+            144.99397001764802
+           ],
+           [
+            64.99397001764804,
+            144.99397001764802
+           ]
+          ],
+          "holes": [
+           [
+            [
+             15.090159480051952,
+             89.02337199872056
+            ],
+            [
+             15.209527988002609,
+             88.54682620224679
+            ],
+            [
+             15.375031360167183,
+             88.084275263831
+            ],
+            [
+             15.585075708598383,
+             87.64017380186618
+            ],
+            [
+             15.837638191398895,
+             87.21879875620161
+            ],
+            [
+             16.130286493794657,
+             86.82420819887406
+            ],
+            [
+             16.460202252655755,
+             86.46020225265575
+            ],
+            [
+             16.82420819887406,
+             86.13028649379466
+            ],
+            [
+             17.218798756201608,
+             85.8376381913989
+            ],
+            [
+             17.640173801866176,
+             85.58507570859838
+            ],
+            [
+             18.084275263831,
+             85.37503136016718
+            ],
+            [
+             18.5468262022468,
+             85.2095279880026
+            ],
+            [
+             19.023371998720563,
+             85.09015948005195
+            ],
+            [
+             19.50932325672582,
+             85.01807542030024
+            ],
+            [
+             20.0,
+             84.99397001764804
+            ],
+            [
+             50.0,
+             84.99397001764804
+            ],
+            [
+             50.49067674327418,
+             85.01807542030024
+            ],
+            [
+             50.97662800127944,
+             85.09015948005195
+            ],
+            [
+             51.4531737977532,
+             85.2095279880026
+            ],
+            [
+             51.915724736169,
+             85.37503136016718
+            ],
+            [
+             52.359826198133824,
+             85.58507570859838
+            ],
+            [
+             52.78120124379839,
+             85.8376381913989
+            ],
+            [
+             53.17579180112594,
+             86.13028649379466
+            ],
+            [
+             53.539797747344245,
+             86.46020225265575
+            ],
+            [
+             53.86971350620534,
+             86.82420819887406
+            ],
+            [
+             54.162361808601105,
+             87.21879875620161
+            ],
+            [
+             54.41492429140162,
+             87.64017380186618
+            ],
+            [
+             54.624968639832815,
+             88.084275263831
+            ],
+            [
+             54.790472011997394,
+             88.5468262022468
+            ],
+            [
+             54.90984051994805,
+             89.02337199872056
+            ],
+            [
+             54.981924579699765,
+             89.50932325672582
+            ],
+            [
+             55.00602998235196,
+             90.0
+            ],
+            [
+             55.00602998235196,
+             130.0
+            ],
+            [
+             54.981924579699765,
+             130.49067674327418
+            ],
+            [
+             54.90984051994805,
+             130.97662800127944
+            ],
+            [
+             54.790472011997394,
+             131.4531737977532
+            ],
+            [
+             54.624968639832815,
+             131.915724736169
+            ],
+            [
+             54.41492429140162,
+             132.35982619813382
+            ],
+            [
+             54.162361808601105,
+             132.7812012437984
+            ],
+            [
+             53.86971350620534,
+             133.17579180112594
+            ],
+            [
+             53.539797747344245,
+             133.53979774734424
+            ],
+            [
+             53.17579180112594,
+             133.86971350620536
+            ],
+            [
+             52.78120124379839,
+             134.1623618086011
+            ],
+            [
+             52.359826198133824,
+             134.4149242914016
+            ],
+            [
+             51.915724736169,
+             134.62496863983282
+            ],
+            [
+             51.4531737977532,
+             134.7904720119974
+            ],
+            [
+             50.97662800127944,
+             134.90984051994806
+            ],
+            [
+             50.49067674327418,
+             134.98192457969975
+            ],
+            [
+             50.0,
+             135.00602998235198
+            ],
+            [
+             20.0,
+             135.00602998235198
+            ],
+            [
+             19.50932325672582,
+             134.98192457969975
+            ],
+            [
+             19.023371998720563,
+             134.90984051994806
+            ],
+            [
+             18.5468262022468,
+             134.7904720119974
+            ],
+            [
+             18.084275263831,
+             134.62496863983282
+            ],
+            [
+             17.640173801866176,
+             134.4149242914016
+            ],
+            [
+             17.218798756201608,
+             134.1623618086011
+            ],
+            [
+             16.82420819887406,
+             133.86971350620536
+            ],
+            [
+             16.460202252655755,
+             133.53979774734424
+            ],
+            [
+             16.130286493794657,
+             133.17579180112594
+            ],
+            [
+             15.837638191398895,
+             132.7812012437984
+            ],
+            [
+             15.585075708598383,
+             132.35982619813382
+            ],
+            [
+             15.375031360167183,
+             131.915724736169
+            ],
+            [
+             15.209527988002609,
+             131.4531737977532
+            ],
+            [
+             15.090159480051952,
+             130.97662800127944
+            ],
+            [
+             15.018075420300239,
+             130.49067674327418
+            ],
+            [
+             14.993970017648037,
+             130.0
+            ],
+            [
+             14.993970017648037,
+             90.0
+            ],
+            [
+             15.018075420300239,
+             89.50932325672582
+            ],
+            [
+             15.090159480051952,
+             89.02337199872056
+            ]
+           ],
+           [
+            [
+             67.1061,
+             55.0061
+            ],
+            [
+             67.1061,
+             30.0061
+            ],
+            [
+             62.906099999999995,
+             30.0061
+            ],
+            [
+             62.906099999999995,
+             55.0061
+            ],
+            [
+             5.0061,
+             55.0061
+            ],
+            [
+             5.0061,
+             5.0061
+            ],
+            [
+             125.0061,
+             5.0061
+            ],
+            [
+             125.0061,
+             55.0061
+            ],
+            [
+             67.1061,
+             55.0061
+            ]
+           ]
+          ]
+         }
+        ]
+       },
+       {
+        "index": 2,
+        "material_id": "SCR-BBBBBB#1",
+        "material_name": "Spare lid",
+        "copy_number": 1,
+        "width_mm": 140.0,
+        "height_mm": 70.0,
+        "thickness_mm": 4.0,
+        "outline": null,
+        "damaged": [],
+        "flute_dir": null,
+        "offcuts": [],
+        "parts_placed": 0,
+        "part_area_mm2": 0.0,
+        "utilization": 0.0,
+        "unused_regions": [
+         {
+          "exterior": [
+           [
+            135.0,
+            5.0
+           ],
+           [
+            135.0,
+            65.0
+           ],
+           [
+            5.0,
+            65.0
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            135.0,
+            5.0
+           ]
+          ],
+          "holes": []
+         }
+        ]
+       }
+      ],
+      "placed": [
+       {
+        "instance_id": "PANEL_A",
+        "part_id": "PANEL_A",
+        "label": "Panel A (slot opens on its lower edge)",
+        "sheet_index": 0,
+        "rotation_deg": 0,
+        "x_mm": 5.0,
+        "y_mm": 5.0,
+        "width_mm": 120.0,
+        "height_mm": 50.0,
+        "outline": [
+         [
+          5.0,
+          5.0
+         ],
+         [
+          125.0,
+          5.0
+         ],
+         [
+          125.0,
+          55.0
+         ],
+         [
+          5.0,
+          55.0
+         ]
+        ],
+        "cutouts": [
+         [
+          [
+           62.9,
+           5.0
+          ],
+          [
+           67.1,
+           5.0
+          ],
+          [
+           67.1,
+           30.0
+          ],
+          [
+           62.9,
+           30.0
+          ]
+         ]
+        ]
+       },
+       {
+        "instance_id": "PANEL_B",
+        "part_id": "PANEL_B",
+        "label": "Panel B (slot opens on its upper edge)",
+        "sheet_index": 1,
+        "rotation_deg": 0,
+        "x_mm": 5.0061,
+        "y_mm": 5.0061,
+        "width_mm": 120.0,
+        "height_mm": 50.0,
+        "outline": [
+         [
+          5.0061,
+          5.0061
+         ],
+         [
+          125.0061,
+          5.0061
+         ],
+         [
+          125.0061,
+          55.0061
+         ],
+         [
+          5.0061,
+          55.0061
+         ]
+        ],
+        "cutouts": [
+         [
+          [
+           62.906099999999995,
+           30.0061
+          ],
+          [
+           67.1061,
+           30.0061
+          ],
+          [
+           67.1061,
+           55.0061
+          ],
+          [
+           62.906099999999995,
+           55.0061
+          ]
+         ]
+        ]
+       }
+      ],
+      "unplaced": [],
+      "validation": {
+       "passed": true,
+       "checks": [
+        {
+         "id": "SHAPE_MATCH",
+         "label": "Outlines match the true part geometry",
+         "passed": true,
+         "detail": "2 placed outline(s) equal the real part at the stated rotation."
+        },
+        {
+         "id": "SHEET_INDEX",
+         "label": "Sheet references are valid",
+         "passed": true,
+         "detail": "All parts reference an existing sheet."
+        },
+        {
+         "id": "CONTAINMENT",
+         "label": "Parts inside the sheet with 5 mm edge margin",
+         "passed": true,
+         "detail": "Every part lies inside its sheet's usable area."
+        },
+        {
+         "id": "NO_OVERLAP",
+         "label": "No parts overlap",
+         "passed": true,
+         "detail": "No two parts on the same sheet share area."
+        },
+        {
+         "id": "CLEARANCE",
+         "label": "At least 3 mm between parts",
+         "passed": true,
+         "detail": "Minimum distance between parts meets the clearance."
+        },
+        {
+         "id": "COMPLETENESS",
+         "label": "Every required part is accounted for",
+         "passed": true,
+         "detail": "Each part is placed exactly once or listed as unplaced."
+        },
+        {
+         "id": "SOURCE_MATCH",
+         "label": "Each part is on one of its declared source pieces",
+         "passed": true,
+         "detail": "Each of the 2 placed part(s) that name their source pieces sits on one of them."
+        }
+       ],
+       "violations": [],
+       "all_parts_placed": true,
+       "scope": "The checks cover the parts that were placed. 'passed' can be true while parts are unplaced; 'all_parts_placed' and the placement 'status' say whether the design is complete."
+      },
+      "message": "All 2 parts placed on 2 sheet(s). Independent validation passed."
+     }
+    },
+    "design": {
+     "id": "imported:d23787185fc7226e",
+     "source": "imported",
+     "name": "Pen and brush cross divider",
+     "summary": "A small cross divider that splits a pot or box into four compartments.",
+     "status": "experimental",
+     "complexity": "Simple",
+     "category": "Imported proposals",
+     "generated": true,
+     "thickness_mm": 4.0,
+     "min_thickness_mm": 3.7,
+     "max_thickness_mm": 4.2,
+     "recommended_categories": [
+      "cardboard",
+      "corrugated_cardboard"
+     ],
+     "part_count": 2,
+     "parts": [
+      {
+       "instance_id": "PANEL_A",
+       "part_id": "PANEL_A",
+       "label": "Panel A (slot opens on its lower edge)",
+       "bbox_width_mm": 120.0,
+       "bbox_height_mm": 50.0
+      },
+      {
+       "instance_id": "PANEL_B",
+       "part_id": "PANEL_B",
+       "label": "Panel B (slot opens on its upper edge)",
+       "bbox_width_mm": 120.0,
+       "bbox_height_mm": 50.0
+      }
+     ],
+     "geometry": [
+      {
+       "instance_id": "PANEL_A",
+       "part_id": "PANEL_A",
+       "label": "Panel A (slot opens on its lower edge)",
+       "perimeter": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         120.0,
+         50.0
+        ],
+        [
+         0.0,
+         50.0
+        ]
+       ],
+       "cutouts": [
+        {
+         "x_lo": 57.9,
+         "x_hi": 62.1,
+         "y_lo": 0.0,
+         "y_hi": 25.0,
+         "width": 4.200000000000003,
+         "height": 25.0
+        }
+       ],
+       "bbox_width_mm": 120.0,
+       "bbox_height_mm": 50.0,
+       "solid_area_mm2": 5895.0
+      },
+      {
+       "instance_id": "PANEL_B",
+       "part_id": "PANEL_B",
+       "label": "Panel B (slot opens on its upper edge)",
+       "perimeter": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         120.0,
+         50.0
+        ],
+        [
+         0.0,
+         50.0
+        ]
+       ],
+       "cutouts": [
+        {
+         "x_lo": 57.9,
+         "x_hi": 62.1,
+         "y_lo": 25.0,
+         "y_hi": 50.0,
+         "width": 4.200000000000003,
+         "height": 25.0
+        }
+       ],
+       "bbox_width_mm": 120.0,
+       "bbox_height_mm": 50.0,
+       "solid_area_mm2": 5895.0
+      }
+     ],
+     "total_part_area_mm2": 11790.0,
+     "assembled_size_mm": {
+      "width": 120.0,
+      "depth": 120.0,
+      "height": 50.0
+     },
+     "assembly": [
+      {
+       "instance_id": "PANEL_A",
+       "outline": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         50.0
+        ],
+        [
+         120.0,
+         50.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         62.1,
+         0.0
+        ],
+        [
+         62.1,
+         25.0
+        ],
+        [
+         57.9,
+         25.0
+        ],
+        [
+         57.9,
+         0.0
+        ]
+       ],
+       "u_axis": "x",
+       "v_axis": "y",
+       "n_axis": "z",
+       "n_range": [
+        58.0,
+        62.0
+       ],
+       "offset": [
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "instance_id": "PANEL_B",
+       "outline": [
+        [
+         120.0,
+         50.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         50.0
+        ],
+        [
+         57.9,
+         50.0
+        ],
+        [
+         57.9,
+         25.0
+        ],
+        [
+         62.1,
+         25.0
+        ],
+        [
+         62.1,
+         50.0
+        ]
+       ],
+       "u_axis": "z",
+       "v_axis": "y",
+       "n_axis": "x",
+       "n_range": [
+        58.0,
+        62.0
+       ],
+       "offset": [
+        0.0,
+        0.0
+       ]
+      }
+     ],
+     "disclaimer": "Experimental prototype \u2014 physical performance unverified.",
+     "description": "A small cross divider that splits a pot or box into four compartments. Imported proposal compiled for 4 mm material: 2 pieces, slots 4.2 mm wide. Proposer's rationale (their words, not checked by Offcut): Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+     "slot_clearance_mm": 0.2,
+     "total_bbox_area_mm2": 12000.0,
+     "largest_part_mm": [
+      120.0,
+      50.0
+     ],
+     "assembly_steps": [
+      {
+       "title": "Cut and label the parts",
+       "body": "Cut: 1 x PANEL_A (120 x 50 mm); 1 x PANEL_B (120 x 50 mm). Mark each piece with its ID before removing the next."
+      },
+      {
+       "title": "Check the slots against your material",
+       "body": "Slide an offcut of your material into one slot. Slots are 4.2 mm wide for 4 mm material; it should enter with light pressure."
+      },
+      {
+       "title": "Join the parts",
+       "body": "Start with PANEL_B. Join PANEL_A to PANEL_B (slot). This order follows which parts touch in the proposal; whether it can be assembled in this order has not been checked."
+      },
+      {
+       "title": "Proposer's step 1 (not checked)",
+       "body": "Cut both strips and all slots."
+      },
+      {
+       "title": "Proposer's step 2 (not checked)",
+       "body": "Hold Panel B upright with its slot opening upward."
+      },
+      {
+       "title": "Proposer's step 3 (not checked)",
+       "body": "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+      }
+     ],
+     "constraints": [
+      "Imported proposal (flat-sheet/2). Compiled for 4 mm material; slots are 4.2 mm (0.2 mm clearance, an assumption).",
+      "Minimum feature width 4 mm (provisional default: equal to the material thickness (an untested rule of thumb)).",
+      "The assembly check is exact only for axis-aligned flat parts (2.5D). It is not a general 3D check.",
+      "Declared joints are checked each on its own (engagement, seat, insertion); the assembly order is not searched.",
+      "Declared objects are checked as boxes for free space and, where declared, support.",
+      "Touching parts are not proof of a strong joint, and strength is not assessed.",
+      "Experimental and physically untested.",
+      "Unverified (proposer's assumption): The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+     ]
+    },
+    "proposal": {
+     "schema": "flat-sheet/2",
+     "name": "Pen and brush cross divider",
+     "purpose": "A small cross divider that splits a pot or box into four compartments.",
+     "use_context": "Desk pot or drawer",
+     "function": {
+      "action": "separate",
+      "objects": [
+       "pens",
+       "brushes"
+      ]
+     },
+     "rationale": "Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+     "stock_group": "sc-b130f378fa26",
+     "material_family_hint": "corrugated_cardboard",
+     "parts": [
+      {
+       "id": "PANEL_A",
+       "label": "Panel A (slot opens on its lower edge)",
+       "quantity": 1,
+       "outline_mm": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         120.0,
+         50.0
+        ],
+        [
+         0.0,
+         50.0
+        ]
+       ],
+       "slots": [
+        {
+         "id": "s1",
+         "edge": "v_min",
+         "at_mm": 60.0,
+         "depth_mm": 25.0
+        }
+       ],
+       "grain": "any",
+       "sources": [
+        "SCR-AAAAAA#1"
+       ]
+      },
+      {
+       "id": "PANEL_B",
+       "label": "Panel B (slot opens on its upper edge)",
+       "quantity": 1,
+       "outline_mm": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         120.0,
+         0.0
+        ],
+        [
+         120.0,
+         50.0
+        ],
+        [
+         0.0,
+         50.0
+        ]
+       ],
+       "slots": [
+        {
+         "id": "s1",
+         "edge": "v_max",
+         "at_mm": 60.0,
+         "depth_mm": 25.0
+        }
+       ],
+       "grain": "any",
+       "sources": [
+        "RMN-0000000000000a"
+       ]
+      }
+     ],
+     "assembly": [
+      {
+       "instance": "PANEL_A",
+       "u_axis": "x",
+       "v_axis": "y",
+       "n_axis": "z",
+       "u_offset_mm": 0.0,
+       "v_offset_mm": 0.0,
+       "n_offset_mm": 58.0
+      },
+      {
+       "instance": "PANEL_B",
+       "u_axis": "z",
+       "v_axis": "y",
+       "n_axis": "x",
+       "u_offset_mm": 0.0,
+       "v_offset_mm": 0.0,
+       "n_offset_mm": 58.0
+      }
+     ],
+     "assembly_steps": [
+      "Cut both strips and all slots.",
+      "Hold Panel B upright with its slot opening upward.",
+      "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+     ],
+     "assumptions": [
+      "The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+     ],
+     "joints": [
+      {
+       "id": "j1",
+       "type": "cross_lap",
+       "seat": "mutual_bottoms",
+       "insert": "-y",
+       "a": "PANEL_A/s1",
+       "b": "PANEL_B/s1"
+      }
+     ],
+     "functional_checks": [
+      {
+       "id": "f1",
+       "kind": "object_fits",
+       "object": "illustrative 40 mm pen bundle box",
+       "box_mm": [
+        40.0,
+        40.0,
+        40.0
+       ],
+       "at_mm": [
+        9.0,
+        0.0,
+        9.0
+       ],
+       "up_axis": "+y",
+       "support": "none",
+       "clearance_mm": 0.2
+      }
+     ]
+    },
+    "slots": [
+     {
+      "slot": "PANEL_A/s1",
+      "part_id": "PANEL_A",
+      "nominal_width_mm": 4.2,
+      "mate": "PANEL_B",
+      "mate_thickness_mm": 4.0,
+      "slot_clearance_total_mm": 0.2,
+      "slot_clearance_basis": "process_default",
+      "process": "knife",
+      "width_basis": "mate_thickness",
+      "depth_mm": 25.0,
+      "void_area_mm2": 105.0
+     },
+     {
+      "slot": "PANEL_B/s1",
+      "part_id": "PANEL_B",
+      "nominal_width_mm": 4.2,
+      "mate": "PANEL_A",
+      "mate_thickness_mm": 4.0,
+      "slot_clearance_total_mm": 0.2,
+      "slot_clearance_basis": "process_default",
+      "process": "knife",
+      "width_basis": "mate_thickness",
+      "depth_mm": 25.0,
+      "void_area_mm2": 105.0
+     }
+    ],
+    "joints": {
+     "status": "verified",
+     "joints": [
+      {
+       "id": "j1",
+       "type": "cross_lap",
+       "a": "PANEL_A/s1",
+       "b": "PANEL_B/s1",
+       "insert": "-y",
+       "rules": [
+        {
+         "rule": "N0 orientation",
+         "passed": true,
+         "measured": null,
+         "limit": null,
+         "unit": null,
+         "slot": "PANEL_A/s1",
+         "guest": "PANEL_B"
+        },
+        {
+         "rule": "N0 orientation",
+         "passed": true,
+         "measured": null,
+         "limit": null,
+         "unit": null,
+         "slot": "PANEL_B/s1",
+         "guest": "PANEL_A"
+        },
+        {
+         "rule": "N1 play",
+         "passed": true,
+         "measured": 0.20000000000000018,
+         "limit": 0.5,
+         "unit": "mm",
+         "slot": "PANEL_A/s1"
+        },
+        {
+         "rule": "N3 occupancy",
+         "passed": true,
+         "measured": 0.0,
+         "limit": 1e-06,
+         "unit": "mm\u00b3",
+         "slot": "PANEL_A/s1"
+        },
+        {
+         "rule": "N4 engagement",
+         "passed": true,
+         "measured": 400.0,
+         "limit": 1e-06,
+         "unit": "mm\u00b3",
+         "slot": "PANEL_A/s1"
+        },
+        {
+         "rule": "N1 play",
+         "passed": true,
+         "measured": 0.20000000000000018,
+         "limit": 0.5,
+         "unit": "mm",
+         "slot": "PANEL_B/s1"
+        },
+        {
+         "rule": "N3 occupancy",
+         "passed": true,
+         "measured": 0.0,
+         "limit": 1e-06,
+         "unit": "mm\u00b3",
+         "slot": "PANEL_B/s1"
+        },
+        {
+         "rule": "N4 engagement",
+         "passed": true,
+         "measured": 400.0,
+         "limit": 1e-06,
+         "unit": "mm\u00b3",
+         "slot": "PANEL_B/s1"
+        },
+        {
+         "rule": "N2 interference",
+         "passed": true,
+         "measured": 0.0,
+         "limit": 1e-06,
+         "unit": "mm\u00b3",
+         "members": [
+          "PANEL_A",
+          "PANEL_B"
+         ]
+        }
+       ],
+       "seat": {
+        "status": "passed",
+        "reference": {
+         "owner": "PANEL_A",
+         "plane": "y = 25",
+         "normal": "-y",
+         "face": "bottom of PANEL_A/s1"
+        },
+        "g_min_mm": -0.0,
+        "contact_area_mm2": 16.0,
+        "contact_faces": [
+         {
+          "owner": "PANEL_B",
+          "plane": "y = 25",
+          "normal": "+y",
+          "face": "bottom of PANEL_B/s1"
+         }
+        ],
+        "seat_tolerance_mm": 0.5,
+        "code": null,
+        "kind": "mutual_bottoms"
+       },
+       "insertion": {
+        "pairwise": {
+         "insert_a": {
+          "moving": "PANEL_A",
+          "direction": "-y",
+          "start_distance_mm": 51.0,
+          "obstacles": [
+           "PANEL_B"
+          ],
+          "blocked_by": [],
+          "volume_ok": true,
+          "mouth_ok": true,
+          "passed": true
+         },
+         "insert_b": {
+          "moving": "PANEL_B",
+          "direction": "+y",
+          "start_distance_mm": 51.0,
+          "obstacles": [
+           "PANEL_A"
+          ],
+          "blocked_by": [],
+          "volume_ok": true,
+          "mouth_ok": true,
+          "passed": true
+         }
+        },
+        "scene": {
+         "insert_a": {
+          "moving": "PANEL_A",
+          "direction": "-y",
+          "start_distance_mm": 51.0,
+          "obstacles": [
+           "PANEL_B"
+          ],
+          "blocked_by": [],
+          "volume_ok": true,
+          "passed": true
+         },
+         "insert_b": {
+          "moving": "PANEL_B",
+          "direction": "+y",
+          "start_distance_mm": 51.0,
+          "obstacles": [
+           "PANEL_A"
+          ],
+          "blocked_by": [],
+          "volume_ok": true,
+          "passed": true
+         }
+        }
+       },
+       "findings": [],
+       "passed": true
+      }
+     ],
+     "stage_effect": "Counted in the verification stage (C6): joints_verified needs at least one declared joint and every declared joint passing. A failed joint keeps the design at layout_verified.",
+     "assembly_sequence": {
+      "check": "assembly_sequence",
+      "status": "not_checked",
+      "reason": "Each joint was checked for insertion last along its declared direction, with all other pieces in place. No assembly order was searched."
+     },
+     "structural": "Strength, stability and whether a joint holds are not assessed.",
+     "tolerances": {
+      "EPS_LEN_mm": 1e-06,
+      "EPS_AREA_mm2": 1e-06,
+      "EPS_VOL_mm3": 1e-06,
+      "play_mm": [
+       0.0,
+       0.5
+      ],
+      "seat_tolerance_mm": 0.5,
+      "basis": "provisional defaults, not measured"
+     }
+    },
+    "object_fit": {
+     "status": "verified",
+     "checks": [
+      {
+       "id": "f1",
+       "kind": "object_fits",
+       "object": "illustrative 40 mm pen bundle box",
+       "box_mm": [
+        40.0,
+        40.0,
+        40.0
+       ],
+       "at_mm": [
+        9.0,
+        0.0,
+        9.0
+       ],
+       "up_axis": "+y",
+       "support": "none",
+       "clearance_mm": 0.2,
+       "clearance_basis": "declared",
+       "bottom": {
+        "axis": "y",
+        "coordinate_mm": 0.0,
+        "outward_normal": "-y"
+       },
+       "envelope": {
+        "min_mm": [
+         8.8,
+         0.0,
+         8.8
+        ],
+        "max_mm": [
+         49.2,
+         40.2,
+         49.2
+        ]
+       },
+       "free_space": {
+        "status": "verified",
+        "pieces": [
+         {
+          "instance": "PANEL_A",
+          "box_mm3": 0.0,
+          "envelope_mm3": 0.0
+         },
+         {
+          "instance": "PANEL_B",
+          "box_mm3": 0.0,
+          "envelope_mm3": 0.0
+         }
+        ]
+       },
+       "support_result": {
+        "support": "not_checked",
+        "reason": "declared support: none"
+       },
+       "findings": [],
+       "passed": true,
+       "status": "verified",
+       "summary": "free space verified; support not checked"
+      }
+     ],
+     "stage_effect": "Reported on its own (C8). Object fit is not a rung: it never raises or lowers the verification stage.",
+     "input_range_mm": [
+      -2000.0,
+      4000.0
+     ],
+     "tolerances": {
+      "EPS_LEN_mm": 1e-06,
+      "EPS_AREA_mm2": 1e-06,
+      "EPS_VOL_mm3": 1e-06,
+      "seat_tolerance_mm": 0.5,
+      "default_object_clearance_mm": 0.2,
+      "basis": "provisional defaults, not measured"
+     }
+    },
+    "joints_evidence": "complete",
+    "excluded_stock": [],
+    "stock_binding": "stock class bound",
+    "not_checked": [
+     {
+      "item": "assembly_sequence",
+      "status": "not_checked",
+      "reason": "No assembly order was searched. Each joint was checked for insertion last along its declared direction."
+     },
+     {
+      "item": "structural",
+      "status": "not_assessed",
+      "reason": "Strength, stability and whether the object or its joints hold are not assessed."
+     },
+     {
+      "item": "support of f1 (illustrative 40 mm pen bundle box)",
+      "status": "not_checked",
+      "reason": "declared support: none"
+     }
+    ],
+    "structural": "not_assessed",
+    "assembly_sequence": "not_checked"
+   }
+  ]
+ }
+}

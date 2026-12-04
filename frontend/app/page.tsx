@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { designHref } from "@/components/designs/IdeaCard";
-import AssembledView from "@/components/geometry/AssembledView";
 import ScrapFormDialog from "@/components/scraps/ScrapFormDialog";
 import ScrapImage from "@/components/scraps/ScrapImage";
-import { Badge, ProjectStatusBadge, VerdictBadge } from "@/components/ui/Badge";
+import { Badge, ProjectStatusBadge } from "@/components/ui/Badge";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { EmptyState, ErrorState, Loading } from "@/components/ui/States";
 import { area, dims, plural, relative } from "@/lib/format";
-import { useActivity, useIdeas, useProjects, useRemnants, useScraps } from "@/lib/hooks";
+import { useActivity, useProjects, useRemnants, useScraps } from "@/lib/hooks";
 import type { ActivityType } from "@/lib/storage/activityRepository";
 import { deriveStatus } from "@/lib/storage/projectTypes";
 import { availableQuantity, CATEGORY_LABELS, scrapUsableArea } from "@/lib/storage/scrapTypes";
@@ -25,7 +23,6 @@ export default function OverviewPage() {
   const scraps = useScraps();
   const projects = useProjects();
   const activity = useActivity();
-  const ideas = useIdeas();
   const remnants = useRemnants();
   const [adding, setAdding] = useState(false);
 
@@ -38,9 +35,17 @@ export default function OverviewPage() {
   const items = scraps.data.scraps;
   const projectList = projects.data.projects;
   const events = activity.status === "ready" ? activity.data : [];
-  const available = items.filter((s) => availableQuantity(s) > 0);
-  const pieces = available.reduce((n, s) => n + availableQuantity(s), 0);
-  const totalArea = available.reduce((n, s) => n + scrapUsableArea(s) * availableQuantity(s), 0);
+  // A piece cut by a saved production plan is not available, even though its scrap record is never edited.
+  const cut = new Set(remnants.status === "ready" ? remnants.data.cuts.map((c) => c.piece_id) : []);
+  const uncut = (s: (typeof items)[number]) => {
+    let n = 0;
+    for (let k = s.used_quantity + 1; k <= s.quantity; k++) if (!cut.has(`${s.id}#${k}`)) n++;
+    return n;
+  };
+  const available = items.filter((s) => availableQuantity(s) > 0 && uncut(s) > 0);
+  const designable = available.filter((s) => s.thickness_mm !== null).length;
+  const pieces = available.reduce((n, s) => n + uncut(s), 0);
+  const totalArea = available.reduce((n, s) => n + scrapUsableArea(s) * uncut(s), 0);
   const categories = [...new Set(items.map((s) => s.category))];
   const recent = [...items].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 4);
   const isNew = items.length === 0 && projectList.length === 0;
@@ -114,8 +119,8 @@ export default function OverviewPage() {
         <div className="kpis" data-testid="kpis">
           <div className="kpi"><span>Scrap records</span><strong>{items.length}</strong></div>
           <div className="kpi"><span>Material categories</span><strong>{categories.length}</strong><small>{categories.map((c) => CATEGORY_LABELS[c]).join(", ") || "—"}</small></div>
-          <div className="kpi"><span>Pieces available</span><strong>{pieces}</strong></div>
-          <div className="kpi"><span>Area available</span><strong>{area(totalArea)}</strong></div>
+          <div className="kpi"><span>Original pieces available</span><strong>{pieces}</strong><small>not cut by a saved plan</small></div>
+          <div className="kpi"><span>Area available</span><strong>{area(totalArea)}</strong><small>original pieces; saved remnants are in the reuse ledger</small></div>
         </div>
         {recent.length === 0 ? (
           <EmptyState icon="layers" title="No scraps recorded" message="Measure a leftover piece and add it to begin." action={{ label: "Add scrap", onClick: () => setAdding(true) }} />
@@ -140,29 +145,18 @@ export default function OverviewPage() {
       <div className="detail-grid">
         <section className="panel" aria-labelledby="designs-title">
           <div className="row row--between">
-            <h2 id="designs-title" className="panel__title">Built-in designs that fit your scraps</h2>
-            <Link href="/designs" className="link">All ideas <Icon name="arrowRight" size={14} /></Link>
+            <h2 id="designs-title" className="panel__title">Discover what to make</h2>
+            <Link href="/designs" className="link">Discover Designs <Icon name="arrowRight" size={14} /></Link>
           </div>
-          {ideas.status === "no_material" && <p className="muted">Add a scrap with its measurements to see which built-in designs fit.</p>}
-          {ideas.status === "loading" && <Loading label="Checking built-in designs against your scraps…" />}
-          {ideas.status === "error" && <ErrorState message={ideas.error} onRetry={ideas.retry} />}
-          {ideas.status === "ready" && ideas.data.ideas.length === 0 && (
-            <p className="muted">Nothing fits yet. <Link href="/designs">See why</Link>.</p>
+          {designable === 0 ? (
+            <p className="muted">Add a scrap with a measured thickness, then choose it on Discover Designs to see what could be made from exactly that piece.</p>
+          ) : (
+            <p className="muted">
+              {plural(designable, "scrap record")} can be designed for. Choose any of them on Discover Designs; Offcut checks every proposal against the
+              real outline, holes and damage of the pieces you pick. Nothing is suggested until you ask.
+            </p>
           )}
-          {ideas.status === "ready" && ideas.data.ideas.slice(0, 4).map((i) => {
-            const s = i.design.assembled_size_mm;
-            return (
-              <Link key={i.design.id} href={designHref(i.design.id, i.material_ids)} className="design-row">
-                <span className="design-row__art"><AssembledView assembly={i.design.assembly} size={s} compact /></span>
-                <span><strong>{i.design.name}</strong><br />
-                  <span className="muted small mono">{s ? `${s.width} × ${s.depth} × ${s.height} mm` : ""}</span>
-                  <span className="muted small"> · from {i.uses.join(", ")}</span></span>
-                <VerdictBadge verdict={i.verdict} />
-              </Link>
-            );
-          })}
         </section>
-
         <section className="panel" aria-labelledby="projects-title">
           <div className="row row--between">
             <h2 id="projects-title" className="panel__title">Recent projects</h2>

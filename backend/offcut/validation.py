@@ -90,8 +90,15 @@ def validate_layout(
     sheet_sizes: Sequence,
     settings: PlanSettings,
     flute_axis: Optional[Dict[str, Optional[str]]] = None,
+    sheet_material_ids: Optional[Sequence[str]] = None,
+    sources: Optional[Dict[str, frozenset]] = None,
 ) -> ValidationReport:
+    """``sources`` (instance id -> allowed material ids) adds the SOURCE_MATCH check: every placed instance that names its
+    source pieces must sit on a sheet whose material id is one of them. ``sheet_material_ids`` is required with it."""
+    if sources and (sheet_material_ids is None or len(sheet_material_ids) != len(sheet_sizes)):
+        raise ValueError("sheet_material_ids must give one material id per sheet when sources are checked")
     shape_bad: List[str] = []
+    source_bad: List[str] = []
     index_bad: List[str] = []
     contain_bad: List[str] = []
     overlap_bad: List[str] = []
@@ -123,6 +130,10 @@ def validate_layout(
             if abs((ex[2] - ex[0]) - p.width_mm) > TOL_MM or abs((ex[3] - ex[1]) - p.height_mm) > TOL_MM:
                 shape_bad.append(f"{p.instance_id}: reported width/height do not match rotated bbox")
 
+        allowed = (sources or {}).get(p.instance_id)
+        if allowed is not None and sheet_material_ids[p.sheet_index] not in allowed:
+            source_bad.append(f"{p.instance_id} is on {sheet_material_ids[p.sheet_index]}, which is not one of its declared "
+                              f"source pieces ({', '.join(sorted(allowed))})")
         w, h, outline, damaged, flute = _sheet_parts(sheet_sizes[p.sheet_index])
         m = settings.edge_margin_mm
         if outline or damaged:
@@ -201,6 +212,10 @@ def validate_layout(
             f"Each part is placed exactly once or listed as unplaced. {len(unplaced)} of "
             f"{len(part_by_instance)} part(s) are unplaced, so the design is incomplete."),
     ]
+    if sources:
+        checks.append(chk("SOURCE_MATCH", "Each part is on one of its declared source pieces", source_bad,
+                          f"Each of the {sum(1 for p in placed if p.instance_id in sources)} placed part(s) that name their "
+                          "source pieces sits on one of them."))
     if any((flute_axis or {}).values()) and any(_sheet_parts(s)[4] for s in sheet_sizes):
         checks.append(chk("FLUTE_DIRECTION", "Flutes run along the parts that need stiffness", flute_bad,
                           "Every flute-sensitive part is oriented with the sheet's flutes."))

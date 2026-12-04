@@ -88,10 +88,6 @@ export default function Workspace() {
     }, () => setMissingProject(true));
   }, [scrapList, prefs, store, params]);
 
-  // Default the design when only one exists
-  useEffect(() => {
-    if (!designId && designs.status === "ready" && designs.data.length === 1 && step >= 1) setDesignId(designs.data[0].id);
-  }, [designs, designId, step]);
 
   // Generated designs are not in the registry list, so look the selected one up by ID
   const design = useDesignById(designId || null);
@@ -178,7 +174,7 @@ export default function Workspace() {
     <div className="page page--workspace">
       <PageHeader
         title={project ? project.name : "Workspace"}
-        description="Select material, choose a design, check that it fits and inspect the cutting layout."
+        description="Select material, choose a template design from the library yourself, check that it fits and inspect the cutting layout. For designs made from your own scraps, use Discover Designs."
         actions={project && <ProjectStatusBadge status={deriveStatus(project)} />}
       />
       {missingProject && <Notice tone="warn">That project could not be found. You are starting a new one.</Notice>}
@@ -213,8 +209,9 @@ export default function Workspace() {
                   <fieldset className="design-pick">
                     <legend className="sr-only">Designs</legend>
                     {designOptions.length > 0 && (
-                      <p className="muted small">
-                        <Link href="/designs">See the built-in designs that fit your scraps</Link> to pick a design sized to them.
+                      <p className="muted small" data-testid="template-note">
+                        These are fixed template designs, not suggestions made for your scraps, and none is chosen for you.{" "}
+                        <Link href="/designs">Discover designs from your own scraps</Link> instead.
                       </p>
                     )}
                     {designOptions.map((d) => (

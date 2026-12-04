@@ -102,9 +102,10 @@ export function buildTrails(plan: AllocationResponse, sent: readonly PlanningPie
       detail: piece?.kind === "scrap_piece" ? `${piece.label} · ${cm2(used.usable_mm2)} usable` : "the scrap this material descends from",
     });
     for (const rec of [...back].reverse()) {
-      stages.push({ key: `plan:${rec.plan.plan_id}:${rec.id}`, kind: "earlier_plan", id: rec.plan.plan_id, title: `Earlier plan ${rec.plan.plan_id}`,
+      // the id is shown once, from `id`; title and detail do not repeat it
+      stages.push({ key: `plan:${rec.plan.plan_id}:${rec.id}`, kind: "earlier_plan", id: rec.plan.plan_id, title: "Earlier plan",
         detail: `cut ${rec.plan.products.map((p) => p.label).join(", ")}` });
-      stages.push({ key: `rmn:${rec.id}`, kind: "remnant", id: rec.id, title: "Saved remnant", detail: `${rec.id} · ${cm2(rec.usable_area_mm2)} usable · derived, not measured` });
+      stages.push({ key: `rmn:${rec.id}`, kind: "remnant", id: rec.id, title: "Saved remnant", detail: `${cm2(rec.usable_area_mm2)} usable · derived, not measured` });
     }
     const labels = [...new Set(plan.operations.filter((o) => { const p = byId.get(o.piece_id); return p && rootOf(p) === used.piece_id; })
       .map((o) => plan.products.find((x) => x.design_id === o.design_id)?.label ?? o.design_id))];

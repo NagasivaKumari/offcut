@@ -107,6 +107,8 @@ export interface MaterialPayload {
   damaged_mm?: Point[][];
   /** Direction the corrugation runs, relative to the length (x) or width (y). */
   flute_dir?: "length" | "width";
+  /** Where the size, outline and excluded regions come from. Absent = "user_entered". A saved remnant is "derived_from_cut_layout". */
+  measurement_source?: "user_entered" | "derived_from_cut_layout";
 }
 
 export interface PlanSettings {
@@ -139,6 +141,10 @@ export interface SheetInfo {
   part_area_mm2: number;
   utilization: number;
   unused_regions: Region[];
+  /** The real outline of an irregular sheet, in the sheet's frame. Absent or null = the full width × height rectangle. */
+  outline?: Point[] | null;
+  /** Holes and damage inside the sheet that no part may touch. Absent in results saved before 2026-12-04. */
+  damaged?: Point[][];
 }
 
 export interface PlacedPart {
@@ -261,7 +267,8 @@ const isRegion = (v: unknown): v is Region => isRec(v) && isRing(v.exterior) && 
 const isSheet = (v: unknown): v is SheetInfo =>
   isRec(v) && isNum(v.index) && isStr(v.material_id) && isStr(v.material_name) && isNum(v.copy_number) &&
   isNum(v.width_mm) && isNum(v.height_mm) && isNullableNum(v.thickness_mm) && isNum(v.parts_placed) &&
-  isNum(v.part_area_mm2) && isNum(v.utilization) && isArrOf(v.unused_regions, isRegion);
+  isNum(v.part_area_mm2) && isNum(v.utilization) && isArrOf(v.unused_regions, isRegion) &&
+  (v.outline === undefined || v.outline === null || isRing(v.outline)) && (v.damaged === undefined || isArrOf(v.damaged, isRing));
 
 const isPlaced = (v: unknown): v is PlacedPart =>
   isRec(v) && isStr(v.instance_id) && isStr(v.part_id) && isStr(v.label) && isNum(v.sheet_index) &&
@@ -658,12 +665,48 @@ export interface ProposalCounts {
   rejected: { schema: number; compile: number; material: number };
 }
 
-/** Set by the server. The only kind this client accepts is "imported". */
-export interface ProposalProvenance {
+/** Set by the server. "imported": the importer's proposals; who wrote them is unknown and only claimed. */
+export interface ImportedProvenance {
   kind: "imported";
   claimed_origin: string;
   statement: string;
 }
+
+/**
+ * Set by the server, and only from a recorded real provider call (backend/offcut/ai_api.py): the model, the UTC time and
+ * the hashes of that call. "recorded" means the proposal was re-checked later from the recording, not generated now.
+ */
+export interface AiProvenance {
+  kind: "ai";
+  claimed_origin: string;
+  statement: string;
+  mode: "live" | "recorded";
+  run_id: string;
+  provider: string;
+  model: string;
+  prompt_version: string;
+  requested_utc: string;
+  request_sha256: string;
+  response_sha256: string;
+  usage: { tokens_in: number; tokens_visible: number; tokens_thinking: number };
+}
+
+export type ProposalProvenance = ImportedProvenance | AiProvenance;
+
+const SHA256 = /^[0-9a-f]{64}$/;
+export const AI_RUN_ID = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-[0-9a-f]{12}$/;
+
+const isImportedProvenance = (v: unknown): v is ImportedProvenance =>
+  isRec(v) && v.kind === "imported" && isStr(v.claimed_origin) && isStr(v.statement);
+
+const isAiProvenance = (v: unknown): v is AiProvenance =>
+  isRec(v) && v.kind === "ai" && isStr(v.claimed_origin) && isStr(v.statement) && (v.mode === "live" || v.mode === "recorded") &&
+  isStr(v.run_id) && AI_RUN_ID.test(v.run_id) && isStr(v.provider) && isStr(v.model) && isStr(v.prompt_version) &&
+  isStr(v.requested_utc) && isStr(v.request_sha256) && SHA256.test(v.request_sha256) &&
+  isStr(v.response_sha256) && SHA256.test(v.response_sha256) && isRec(v.usage) &&
+  isNum(v.usage.tokens_in) && isNum(v.usage.tokens_visible) && isNum(v.usage.tokens_thinking);
+
+export const isProposalProvenance = (v: unknown): v is ProposalProvenance => isImportedProvenance(v) || isAiProvenance(v);
 
 export interface EvaluateResponse {
   provenance: ProposalProvenance;
@@ -867,7 +910,7 @@ export function isEvaluateResponse(v: unknown): v is EvaluateResponse {
   const c = v.counts;
   const r = c.rejected as Record<string, unknown>;
   const s = c.by_stage as Record<string, unknown>;
-  return v.provenance.kind === "imported" && isStr(v.provenance.claimed_origin) && isStr(v.provenance.statement) &&
+  return isProposalProvenance(v.provenance) &&
     isNum(c.proposed) && isNum(c.schema_valid) && isNum(c.compiled) && isNum(c.verified) &&
     isNum(r.schema) && isNum(r.compile) && isNum(r.material) &&
     // exactly one count per stage: no missing key, no unexpected key (assembly_checked included)
@@ -896,7 +939,8 @@ export async function getProposalPrompt(materials: MaterialPayload[]): Promise<s
 /** The result of POST /v2/proposals/verify: one proposal's whole ladder, recomputed by the server from scratch. */
 export interface VerifyResponse extends ProposalResult {
   stock_groups: StockGroups;
-  provenance: ProposalProvenance;
+  /** The live re-check endpoint holds no record of where a proposal came from, so it always answers "imported". */
+  provenance: ImportedProvenance;
   /** Null when no design_id was sent. A mismatch is a 409, so a response never says false. */
   design_id_matches: boolean | null;
 }

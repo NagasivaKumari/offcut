@@ -114,7 +114,8 @@ describe("proxy timeout", () => {
     vi.stubEnv("OFFCUT_BUILD_LOCK_NONCE", "");
     try {
       expect(nextConfig(PHASE_INFO).experimental?.proxyTimeout).toBe(PROXY_TIMEOUT_MS);
-      expect(PROXY_TIMEOUT_MS).toBe(120_000);
+      // 240 s since 2026-12-04: the AI discovery run (two provider calls of up to 90 s, then the verifier) is the longest
+      expect(PROXY_TIMEOUT_MS).toBe(240_000);
     } finally {
       vi.unstubAllEnvs();
     }

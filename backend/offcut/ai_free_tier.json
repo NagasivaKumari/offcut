@@ -1,0 +1,52 @@
+{
+  "note": "Free-tier evidence for the AI discovery router (backend/offcut/ai_providers.py). Each entry records what the provider's own documentation said on checked_utc. An entry is unusable after expires_utc (or more than max_age_days after checked_utc), whichever comes first: every call to that model is refused until someone re-checks the sources and updates both dates. The 2026-12-31 expiry is set before the Gemini price change Google announces for 2027-01-01. This file says nothing about the ACCOUNT: the account tier is the owner's attestation (OFFCUT_AI_<PROVIDER>_ACCOUNT_TIER=free), which no provider API confirms.",
+  "max_age_days": 30,
+  "models": [
+    {
+      "provider": "google-gemini",
+      "model": "gemini-3.8-flash",
+      "free_tier": true,
+      "checked_utc": "2026-12-04",
+      "expires_utc": "2026-12-31",
+      "evidence": [
+        {"url": "https://aistudio.google.com/docs/pricing#gemini-3.8-flash", "says": "Standard tab, Free Tier column: input price 'Free of charge', output price (including thinking tokens) 'Free of charge'."},
+        {"url": "https://aistudio.google.com/docs/billing", "says": "Free tier: active project with no linked billing account. Tier is set at the billing-account level; an API key inherits its project's tier."},
+        {"url": "https://aistudio.google.com/docs/models/gemini-3.8-flash", "says": "Structured outputs supported. Thinking supported (low, medium, high); 'minimal' is not supported and returns an error. Output token limit 65,536."}
+      ],
+      "account_check": "AI Studio, API keys page: the key's project shows Billing Tier 'Free' (no billing account linked).",
+      "reasoning": "thinking_level=low",
+      "max_request_tokens": null
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "free_tier": true,
+      "checked_utc": "2026-12-04",
+      "expires_utc": "2026-12-31",
+      "evidence": [
+        {"url": "https://console.groq.com/docs/billing-faqs", "says": "Billing applies after upgrading from the Free tier to the Developer tier, which requires a payment method."},
+        {"url": "https://console.groq.com/docs/rate-limits", "says": "Base limits listed for openai/gpt-oss-120b: 30 RPM, 1K RPD, 8K TPM, 200K TPD. These differ from the Developer-plan limits on the models page (250K TPM, 1K RPM). The page's wording about which plan the table describes is ambiguous; the account's Limits page is authoritative."},
+        {"url": "https://console.groq.com/docs/structured-outputs", "says": "strict: true (constrained decoding) supported on openai/gpt-oss-120b; every property required and additionalProperties false."},
+        {"url": "https://console.groq.com/docs/reasoning", "says": "reasoning_effort low|medium|high supported on GPT-OSS 120B; include_reasoning=false excludes reasoning from the response."}
+      ],
+      "account_check": "Groq console: Settings > Billing shows the Free plan (no payment method), and the Limits page lists openai/gpt-oss-120b.",
+      "reasoning": "reasoning_effort=low",
+      "max_request_tokens": 8000
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "free_tier": true,
+      "checked_utc": "2026-12-04",
+      "expires_utc": "2026-12-31",
+      "evidence": [
+        {"url": "https://console.groq.com/docs/billing-faqs", "says": "Billing applies after upgrading from the Free tier to the Developer tier, which requires a payment method."},
+        {"url": "https://console.groq.com/docs/rate-limits", "says": "Base limits listed for openai/gpt-oss-20b: 30 RPM, 1K RPD, 8K TPM, 200K TPD (same caveat as gpt-oss-120b)."},
+        {"url": "https://console.groq.com/docs/structured-outputs", "says": "strict: true supported on openai/gpt-oss-20b."}
+      ],
+      "account_check": "Groq console: Settings > Billing shows the Free plan (no payment method), and the Limits page lists openai/gpt-oss-20b.",
+      "reasoning": "reasoning_effort=low",
+      "max_request_tokens": 8000
+    }
+  ]
+}

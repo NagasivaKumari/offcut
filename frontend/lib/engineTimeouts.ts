@@ -13,6 +13,8 @@ export const ENGINE_TIMEOUT_MS = Object.freeze({
   ideas: 90_000,
   /** POST /v2/proposals/evaluate and /v2/proposals/verify. */
   proposals: 120_000,
+  /** POST /v2/ai/discover/run: at most two provider calls of up to 90 s each (the approved routing), then the verifier. */
+  aiRun: 240_000,
 });
 
 /** `experimental.proxyTimeout` for next.config.ts: bounded, and equal to the longest browser timeout. */

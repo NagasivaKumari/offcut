@@ -1,0 +1,13 @@
+# Render blueprint for the Offcut engine (backend only). The frontend is deployed separately on Vercel.
+# Limitation: not deployed from this repository yet. Free-tier services sleep when idle, so the first request is slow.
+services:
+  - type: web
+    name: offcut-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

@@ -228,10 +228,14 @@ test("save the plan: remnants are added, the piece is marked cut, and the origin
   await expect(page.getByTestId("remnant-ledger")).toContainText(r.id);
   await expect(page.getByTestId("remnant-ledger")).toContainText("Derived, not measured");
   await expect(page.getByRole("button", { name: "Saved" })).toBeDisabled();
+  // the reuse action is in the visible header, not behind the collapsed plan details
+  await expect(page.getByRole("button", { name: "Show plan details" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Plan the next product from the remnants" })).toBeVisible();
 });
 
 test("a tab that hears about the save marks its own plan out of date and offers neither a save nor a cutting sheet", async () => {
   await expect(tab4.getByText("This plan is out of date.")).toBeVisible();
+  await expect(tab4.getByRole("list", { name: "Plan status" }).getByText("Stock changed since planning")).toBeVisible();
   await expect(tab4.getByRole("button", { name: /^Save/ })).toBeDisabled();
   await expect(tab4.getByText(/Not available: The inventory changed since this plan was made/)).toBeVisible();
   await expect(tab4.getByText("No cutting sheets can be downloaded.")).toBeVisible();
@@ -258,6 +262,50 @@ test("after a reload the remnants are still there, the cut scrap piece is not of
   await expect(page.getByTestId("remnant-ledger")).toContainText("Available");
   await expect(page.getByRole("list", { name: "Stock available to this plan" })).toContainText("Remnant: derived, not measured");
   await expect(page.getByRole("list", { name: "Stock available to this plan" })).not.toContainText("Scrap piece");
+});
+
+test("Discover Designs offers the saved remnants with their real geometry and lineage, and not the scrap piece that was cut", async () => {
+  type Rem = { id: string; name: string; category: string; thickness_mm: number; length_mm: number; width_mm: number; flute_dir: string | null;
+    outline_mm: [number, number][] | null; excluded_regions_mm: [number, number][][]; lineage: { root_scrap_id: string; chain: string[] } };
+  const saved = (await dump(page, "remnants")) as unknown as Rem[];
+  const scrapId = saved[0].lineage.root_scrap_id;
+  await page.goto("/designs");
+  const panel = page.getByTestId("discovery");
+  // the scrap's only piece was cut by the saved plan: it is listed, cannot be chosen, and says why
+  const cutBox = panel.getByRole("checkbox", { name: /Box offcut/ });
+  await expect(cutBox).toBeDisabled();
+  await expect(cutBox).toHaveAccessibleName(/cut in a saved production plan/);
+  await expect(panel.locator('[data-testid="picker-piece"][data-kind="scrap_piece"]')).toHaveCount(0);
+  // every saved remnant is offered, as a remnant, with its lineage
+  await expect(panel.locator('[data-testid="picker-piece"][data-kind="remnant"]')).toHaveCount(saved.length);
+  const r = saved[0];
+  const box = panel.getByRole("checkbox", { name: new RegExp(r.id) });
+  await expect(box).toBeEnabled();
+  await expect(box).toHaveAccessibleName(/Saved remnant/);
+  await expect(box).toHaveAccessibleName(/Derived from the cut layout, not physically measured/);
+  await expect(box).toHaveAccessibleName(new RegExp(`${scrapId} → ${[...r.lineage.chain, r.id].join(" → ")}`));
+  await box.check();
+  await expect(panel.getByTestId("remnant-note")).toContainText("not physically measured");
+  const [req, res] = await Promise.all([
+    page.waitForRequest((q) => q.url().endsWith("/api/v2/ai/discover/preview")),
+    page.waitForResponse((q) => q.url().endsWith("/api/v2/ai/discover/preview")),
+    panel.getByRole("button", { name: "Prepare discovery" }).click(),
+  ]);
+  // exactly the saved record's geometry, material and thickness reach the engine, as one piece with the remnant's own id
+  expect((req.postDataJSON() as { materials: unknown[] }).materials).toEqual([{
+    id: r.id, name: r.name, category: r.category, length_mm: r.length_mm, width_mm: r.width_mm, thickness_mm: r.thickness_mm, quantity: 1,
+    ...(r.outline_mm ? { outline_mm: r.outline_mm } : {}),
+    ...(r.excluded_regions_mm.length ? { damaged_mm: r.excluded_regions_mm } : {}),
+    ...(r.flute_dir ? { flute_dir: r.flute_dir } : {}),
+    measurement_source: "derived_from_cut_layout",                              // the engine is told it was never measured
+  }]);
+  expect(res.status()).toBe(200);
+  const got = (await res.json()) as { inventory_ids: string[]; user_prompt: string };
+  expect(got.inventory_ids).toEqual([r.id]);
+  expect(got.user_prompt).toContain(`id ${r.id};`);
+  await expect(panel.getByTestId("inventory-report").getByTestId("report-piece")).toHaveCount(1);
+  await expect(panel.getByTestId("ai-blocked")).toContainText("OFFCUT_AI_APP_LIVE is not 1");     // nothing can be sent from this engine
+  await expect(panel.getByTestId("candidate")).toHaveCount(0);
 });
 
 let remnantAfterB = "";
@@ -333,6 +381,49 @@ test("an unreadable stored record is reported and makes saving refuse, because i
   await deleteRaw(page, "cuts", "RMN-corrupt");                       // test harness cleanup, not an app feature
   await page.goto("/production");
   await expect(page.getByText("Some saved records could not be read.")).toHaveCount(0);
+});
+
+test("the reuse chain shows the engine's sizes, a next-step indicator that follows the layout, and stock that was not cut", async ({ browser }) => {
+  // its own browser context, so its stock does not mix with the serial journey above
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  watch(p);
+  await addScrap(p, "Box offcut", 420, 297, 4);
+  const { divider, stand } = await proposals();
+  await p.goto("/proposals");
+  await p.getByLabel("Proposal JSON").fill(JSON.stringify({ proposals: [divider, stand] }));
+  await p.getByRole("button", { name: "Check proposals" }).click();
+  await expect(p.getByTestId("count-verified")).toHaveText("2", { timeout: 90_000 });
+
+  // two products on one scrap: the phone stand is cut from the remnant the divider leaves
+  await planOn(p, ["Pen and brush cross divider", "Cardboard phone stand"]);
+  await expect(p.getByTestId("result-summary")).toContainText("cm² usable area");
+  await expect(p.getByTestId("result-summary")).not.toContainText("used");
+  const steps = p.getByTestId("chain-step");
+  await expect(steps).toHaveCount(2);
+  await expect(steps.nth(0).getByTestId("chain-step-size")).toHaveText("420 × 297 mm");
+  await expect(steps.nth(1)).toContainText("Predicted remnant · derived, not measured");
+  await expect(steps.nth(1).getByTestId("chain-step-size")).toHaveText(/^\d+(\.\d+)? × \d+(\.\d+)? mm bounding box$/);
+  await expect(steps.nth(0).getByTestId("chain-next-across")).toBeVisible();
+  await expect(steps.nth(0).getByTestId("chain-next-down")).toBeHidden();
+  await expect(p.getByTestId("chain-scroll-hint")).toHaveCount(0);           // two cards fit: nothing to scroll
+
+  await p.setViewportSize({ width: 390, height: 844 });
+  await expect(steps.nth(0).getByTestId("chain-next-across")).toBeHidden();
+  await expect(steps.nth(0).getByTestId("chain-next-down")).toBeVisible();
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await p.setViewportSize({ width: 1280, height: 900 });
+
+  // a second scrap, and a plan that needs only one: the other piece is listed as not cut, with its size, and has no card
+  await addScrap(p, "Spare board", 300, 200, 4);
+  await planOn(p, ["Pen and brush cross divider"]);
+  await expect(steps).toHaveCount(1);
+  const uncut = p.getByTestId("uncut-stock");
+  await expect(uncut).toHaveCount(1);
+  await expect(uncut.first()).toContainText(/(420 × 297|300 × 200) mm/);
+  await expect(uncut.first()).toContainText("all of it stays available");
+  await ctx.close();
 });
 
 test("every navigation link still opens a working page, with the new one in the menu", async () => {

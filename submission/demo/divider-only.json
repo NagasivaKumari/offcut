@@ -1,0 +1,138 @@
+{
+  "proposals": [
+    {
+      "schema": "flat-sheet/2",
+      "name": "Pen and brush cross divider",
+      "purpose": "A small cross divider that splits a pot or box into four compartments.",
+      "use_context": "Desk pot or drawer",
+      "function": {
+        "action": "separate",
+        "objects": [
+          "pens",
+          "brushes"
+        ]
+      },
+      "rationale": "Sample written during development with the Kiro coding assistant. It is not output of Offcut's engine and no AI service was called. Two 120 x 50 mm strips lap together at their centres.",
+      "stock_group": "sc-b130f378fa26",
+      "material_family_hint": "corrugated_cardboard",
+      "parts": [
+        {
+          "id": "PANEL_A",
+          "label": "Panel A (slot opens on its lower edge)",
+          "quantity": 1,
+          "outline_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              120,
+              0
+            ],
+            [
+              120,
+              50
+            ],
+            [
+              0,
+              50
+            ]
+          ],
+          "slots": [
+            {
+              "id": "s1",
+              "edge": "v_min",
+              "at_mm": 60.0,
+              "depth_mm": 25.0
+            }
+          ]
+        },
+        {
+          "id": "PANEL_B",
+          "label": "Panel B (slot opens on its upper edge)",
+          "quantity": 1,
+          "outline_mm": [
+            [
+              0,
+              0
+            ],
+            [
+              120,
+              0
+            ],
+            [
+              120,
+              50
+            ],
+            [
+              0,
+              50
+            ]
+          ],
+          "slots": [
+            {
+              "id": "s1",
+              "edge": "v_max",
+              "at_mm": 60.0,
+              "depth_mm": 25.0
+            }
+          ]
+        }
+      ],
+      "assembly": [
+        {
+          "instance": "PANEL_A",
+          "u_axis": "x",
+          "v_axis": "y",
+          "n_axis": "z",
+          "n_offset_mm": 58.0
+        },
+        {
+          "instance": "PANEL_B",
+          "u_axis": "z",
+          "v_axis": "y",
+          "n_axis": "x",
+          "n_offset_mm": 58.0
+        }
+      ],
+      "joints": [
+        {
+          "id": "j1",
+          "type": "cross_lap",
+          "a": "PANEL_A/s1",
+          "b": "PANEL_B/s1",
+          "seat": "mutual_bottoms",
+          "insert": "-y"
+        }
+      ],
+      "functional_checks": [
+        {
+          "id": "f1",
+          "kind": "object_fits",
+          "object": "illustrative 40 mm pen bundle box",
+          "box_mm": [
+            40,
+            40,
+            40
+          ],
+          "at_mm": [
+            9,
+            0,
+            9
+          ],
+          "up_axis": "+y",
+          "support": "none",
+          "clearance_mm": 0.2
+        }
+      ],
+      "assembly_steps": [
+        "Cut both strips and all slots.",
+        "Hold Panel B upright with its slot opening upward.",
+        "Lower Panel A, slot opening downward, straight down over Panel B until the slot bottoms meet. Do not force it."
+      ],
+      "assumptions": [
+        "The 0.2 mm total slot clearance is a process default, not a measurement of your knife or board."
+      ]
+    }
+  ]
+}

@@ -7,16 +7,34 @@ import Icon, { type IconName } from "@/components/ui/Icon";
 import { useOffcut } from "@/lib/data/OffcutProvider";
 import { useBackendHealth } from "@/lib/hooks";
 
-const NAV: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Overview", icon: "home" },
+type NavItem = { href: string; label: string; icon: IconName };
+
+const NAV_WORKFLOW: NavItem[] = [
   { href: "/scraps", label: "My Scraps", icon: "layers" },
-  { href: "/designs", label: "Discover Designs", icon: "grid" },
   { href: "/proposals", label: "Check Proposals", icon: "search" },
   { href: "/production", label: "Production Plan", icon: "box" },
+];
+
+const NAV_DESIGNS: NavItem[] = [
+  { href: "/designs", label: "Discover Designs", icon: "grid" },
+];
+
+const NAV_V1: NavItem[] = [
   { href: "/workspace", label: "Workspace", icon: "ruler" },
   { href: "/projects", label: "Projects", icon: "folder" },
   { href: "/fabrication", label: "Fabrication Studio", icon: "scissors" },
+];
+
+const NAV_OTHER: NavItem[] = [
+  { href: "/", label: "Overview", icon: "home" },
   { href: "/settings", label: "Settings", icon: "settings" },
+];
+
+const ALL_NAV: NavItem[] = [
+  ...NAV_WORKFLOW,
+  ...NAV_DESIGNS,
+  ...NAV_V1,
+  ...NAV_OTHER,
 ];
 
 function isActive(pathname: string, href: string) {
@@ -36,9 +54,14 @@ function Brand() {
 }
 
 function NavList({ pathname }: { pathname: string }) {
-  return (
-    <ul className="nav-list">
-      {NAV.map((item) => {
+  const renderGroup = (items: NavItem[], heading?: string) => (
+    <>
+      {heading && (
+        <li className="nav-heading">
+          <span className="nav-heading__text">{heading}</span>
+        </li>
+      )}
+      {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
@@ -49,6 +72,16 @@ function NavList({ pathname }: { pathname: string }) {
           </li>
         );
       })}
+    </>
+  );
+
+  return (
+    <ul className="nav-list">
+      {renderGroup(NAV_OTHER.slice(0, 1), "")} {/* Overview (no heading) */}
+      {renderGroup(NAV_WORKFLOW, "Material workflow")}
+      {renderGroup(NAV_DESIGNS, "Built-in designs")}
+      {renderGroup(NAV_V1, "Original prototype")}
+      {renderGroup(NAV_OTHER.slice(1), "System")}
     </ul>
   );
 }

@@ -460,6 +460,39 @@ def class_materials(ctx_materials: List[MaterialIn], groups: StockGroups, cls: O
     return keep, excluded
 
 
+def source_findings(template, ctx_materials: List[MaterialIn], groups: StockGroups, cls: Optional[StockClass]
+                    ) -> List[ProposalFinding]:
+    """Errors for every declared source piece that the request does not contain, or that is not of the bound stock class.
+
+    One product uses one stock class: every part is compiled for that class's thickness, and Offcut has no validated way
+    to join different materials or thicknesses. A source of another class is therefore refused, never substituted.
+    """
+    out: List[ProposalFinding] = []
+    by_id = {m.id: m for m in ctx_materials}
+    allowed = set(cls.material_ids) if cls is not None else set(by_id)
+    for part_id, srcs in sorted(template.part_sources.items()):
+        for s in srcs:
+            m = by_id.get(s)
+            if m is None:
+                out.append(ProposalFinding(
+                    "SOURCE_UNKNOWN", "error",
+                    f"Part {part_id} names source piece {s}, which is not in the stock sent with this check. Only pieces "
+                    "that are available now can be used; a piece already cut in a saved plan is not available.",
+                    part_id=part_id, path="/parts", check="C4", data={"source": s}))
+            elif s not in allowed:
+                other = groups.class_of(m)
+                where = f"{other.category.replace('_', ' ')} {other.thickness_mm:g} mm" if other else "a piece with no thickness"
+                out.append(ProposalFinding(
+                    "SOURCE_CLASS_MISMATCH", "error",
+                    f"Part {part_id} names source piece {s} ({where}), but the product is bound to stock class "
+                    f"{cls.label if cls else '?'} ({cls.category.replace('_', ' ') if cls else '?'} "
+                    f"{cls.thickness_mm:g} mm). Mixing materials or thicknesses in one product is not supported: no joining "
+                    "method between different materials or thicknesses has been validated.",
+                    part_id=part_id, path="/parts", check="C4",
+                    data={"source": s, "stock_class_id": other.stock_class_id if other else None}))
+    return out
+
+
 def flute_not_checked(template, materials: List[MaterialIn]) -> List[ProposalFinding]:
     """Say so when a part needs a grain direction and a candidate scrap's flute direction is unknown.
 
@@ -493,6 +526,14 @@ def _material_stage(result: Dict[str, Any], template, passed: set, failed: set, 
         result["stock_binding"] = "stock class bound"
     else:
         result["stock_binding"] = "stock class not bound (flat-sheet/1)"
+    bad_sources = source_findings(template, ctx.materials, ctx.groups, cls)
+    if bad_sources:
+        # nothing is placed: a part bound to a piece that is absent or of another class cannot be laid out honestly
+        result["findings"] += [f.to_json() for f in bad_sources]
+        failed.add("C4")
+        _finish(result, passed, failed, {"C9": "No layout was attempted because a declared source piece cannot be used."},
+                schema_failed=False, independent=independent)
+        return result
     compat = check_compatibility(template, materials, ctx.settings)
     if cls is not None:
         result["findings"] += [f.to_json() for f in flute_not_checked(template, materials)]
@@ -512,6 +553,15 @@ def _material_stage(result: Dict[str, Any], template, passed: set, failed: set, 
         skipped["C9"] = "No layout was attempted because no part fits the stock."
     else:
         c9_ok = placement.success and placement.status == "complete" and placement.validation.passed
+        if cls is not None:
+            # independent of the class filter above: every sheet that received a part must be of the bound class
+            outside = sorted({placement.sheets[p.sheet_index].material_id for p in placement.placed} - set(cls.material_ids))
+            if outside:
+                c9_ok = False
+                result["findings"].append(ProposalFinding(
+                    "STOCK_CLASS_RECHECK", "error",
+                    f"Parts were placed on {', '.join(outside)}, which is not of the bound stock class.",
+                    check="C9", data={"material_ids": outside}).to_json())
         (passed if c9_ok else failed).add("C9")
 
     compat_json = compat.model_dump(mode="json")

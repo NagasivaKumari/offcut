@@ -594,3 +594,38 @@ Frontend presentation and tests only; no backend source, API contract or verific
 - Check Proposals: result first, verification ladder, proposed-versus-material panel, geometry evidence at the real outline, next steps. New: lib/proposals/ladder.ts and evidence.ts (with tests), five components, a real-engine fixture and its generator.
 - FindingList now shows the part id. LayoutCanvas exports Part. ProposalReport takes optional materials, submitted, onRevise and nextLinks; without them it renders as before (one link per verified card).
 - Fix: milestone 2 styled .facts for the whole app, which changed the measured/limit lists in findings. Those rules are now scoped to .result-head.
+
+## Scrap-driven discovery (2026-12-04): compatibility notes
+
+Why: Discover Designs and the Overview ran the built-in search (`/api/v2/ideas`) on every visit. That search offers four fixed families
+and puts every registered template that fits (the phone stand) first, so the same products were shown whatever the scraps were. The
+AI route existed but took one scrap and exactly one concept, and showed its result only on Check Proposals.
+
+Added (additive; discover-v2 and every `/api/v2/*` route are unchanged)
+- `ai_discovery.py`: discover-v3 beside v2. `build_request_v3`, `parse_reply_v3`, `system_prompt_v3`, `response_schema_v3`. Up to 3 concepts that
+  serve different functions, each with `problem_solved` and `why_this_scrap`, or none with `no_result_reason`. Parts carry `grain`. `ProposalRequest`
+  gained `max_concepts` (default 1). `parse_reply` is now `_parse_json_object` + `_parse_concepts`; v1 and v2 behaviour is the same.
+- `discovery_report.py`: `inventory_report` (usable and placeable area from the real outline and excluded regions, what is not known and whether it
+  blocks the piece) and `find_duplicates`. The report is shown to the user and is also written into the v3 prompt.
+- `ai_providers.py`: `ProviderRouter._judge_many` for v3. Every concept is verified on its own. Outcomes `VERIFIED` (at least one verified),
+  `REJECTED_BY_VERIFIER`, `NO_CANDIDATES`, `REPLY_REJECTED`. The v2 path is untouched.
+- `ai_api.py`: `concepts` (1 to 3, default 1) on preview and run. `concepts = 1` is discover-v2 exactly. Preview adds `concepts_asked` and
+  `inventory_report`; run adds `candidates` for v3; recorded v3 runs re-check through `/api/v2/ai/runs/evaluate`. The approval of a v2 request does
+  not approve a v3 request (different prompt, different hash). Gates, free-only policy, ledger and loopback check are unchanged.
+- Frontend: `DiscoveryWorkspace` (multi-scrap choice, engine report, approval, loading state, candidate cards drawn from engine placements),
+  `CandidateCard`, `CandidatePreview`, `InventoryPicker`, `InventoryReportPanel`, `RecordedRuns`, `lib/discovery/candidateFacts.ts`. `SheetInfo` gained
+  optional `outline` and `damaged`.
+
+Changed
+- `/designs`: discovery first. The built-in families moved into a collapsed section that loads only when opened (`BuiltInExamples`). The Overview
+  panel "Built-in designs that fit your scraps" became "Discover what to make" and no longer runs the search.
+- `AiDiscoveryPanel` (single scrap, one concept) is replaced by `DiscoveryWorkspace`; its tests were rewritten for the new contract and every
+  assertion's intent was kept. `e2e/ai-discovery.spec.ts` and one step of `e2e/workflow.spec.ts` (open the examples first) were updated the same way.
+
+Not changed: validation thresholds, `stages.py`, the placer, the validator, allocation, goldens, the v1 routes, provider approval and spend controls.
+
+Known limits
+- A live run needs the operator's configuration (keys, free-tier attestation, `OFFCUT_AI_APP_LIVE=1`, a matching `OFFCUT_AI_APPROVED_SHA256`, and
+  `OFFCUT_AI_MAX_OUTPUT_TOKENS`). Without it the page says why and shows no design. No real provider call was made in this work.
+- A concept uses one stock class (one material and thickness). Designs that combine materials are not supported by `flat-sheet/2`.
+- Distinctness compares part sizes, counts and slots only.

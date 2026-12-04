@@ -804,3 +804,51 @@ API spending. Phases 8 and the research-only items follow after the deadline.
 5. When AI is approved: model (`gemini-3.8-flash` or `gemini-3.5-flash-lite`), paid tier,
    per-request ceiling and total development budget.
 6. Fix the overstated sentence on the designs page (2.6) as part of phase 4?
+
+---
+## 16. Free-only discovery router (added 2026-12-04)
+Status: **experimental, development script only.** No API route, no UI. Not proven until a recorded run reaches Layout verified.
+
+- `backend/offcut/ai_discovery.py` gains **discover-v2** beside v1 (v1 unchanged): exactly one concept; the inventory block
+  sends each piece's real outline and every excluded region (holes travel as `damaged_mm`, as the app sends them), never only
+  the bounding box; a complete `flat-sheet/2` response schema with every property required; `parse_reply_v2` = `parse_reply`
+  plus "exactly one concept". The inventory model has no condition field, so condition is not sent.
+- `backend/offcut/ai_providers.py` (no network or SDK code): `FreeOnlyPolicy`, `GeminiProvider`, `GroqProvider`,
+  `ProviderRouter`, `RouterConfig.from_env`. Transports: `scripts/gemini_transport.py` (`gemini_router_transport`, google-genai
+  as pinned) and `scripts/groq_transport.py` (standard-library HTTPS, no new dependency).
+- Free-only rule: a provider is called only if its model has `free_tier: true` evidence in `backend/offcut/ai_free_tier.json`
+  that has not passed its `expires_utc` (2026-12-31) and is younger than `max_age_days`, **and** the owner attests the account
+  is on the free tier (`OFFCUT_AI_*_ACCOUNT_TIER=free`). The attestation is the owner's statement, labelled
+  `FREE_TIER_ATTESTED`; it is **not** provider verification, because neither provider reports the tier through its API.
+  `OFFCUT_AI_FREE_ONLY` must be `true`; there is no paid mode.
+- Routing: Gemini first. The fallback (Groq) is used only for quota, billing, model-unavailable, transient and timeout
+  failures, and only if it is itself attested free. Never for invalid input, malformed or truncated replies, redirects or
+  verifier results. At most 2 provider calls per run, each provider at most once, no retries, no redirects (both transports
+  refuse them, so no key is forwarded).
+- Usage: every call is reserved in `.offcut-private/ai-usage.jsonl` (fixed path, gitignored) and flushed to disk before it
+  is made; the daily limit counts reservations, so failed, fallback and interrupted calls count.
+- Approval: a live run needs `--approve` with the full 64-character approval sha256 printed by the dry run. It binds the
+  request, provider order, models, output caps, reasoning settings, attempts and timeout; any change needs a new approval.
+  Router records (`submission/ai-runs/*.router.json`, gitignored) hold inventory ids and measurements, never scrap names or keys.
+- Verification is unchanged: the proposal goes through `evaluate_one`. Success is the existing `layout_verified` or
+  `joints_verified` stage; anything else is reported with its stage and first error.
+- Tests: `backend/tests/test_ai_router.py` and `backend/tests/test_ai_router_safety.py` (offline; the real parser and verifier
+  on the L scrap; the real transports over in-process HTTP handlers, so redirects and single attempts are tested without network).
+- Observation (2026-12-04): google-genai 3.3.0 serialises `thinkingConfig` with snake_case keys (`thinking_level: "LOW"`).
+  Whether the API applies it is confirmed only by the first live call (recorded `tokens_thinking`).
+
+### 16.1 In-app flow (added 2026-12-04)
+- Discover Designs has an "AI design discovery" panel (`frontend/components/designs/AiDiscoveryPanel.tsx`). The user picks
+  one scrap, then "Show what would be sent" calls `POST /api/v2/ai/discover/preview`, which builds the exact discover-v2
+  request (real outline, holes and damage as excluded regions; no names), the route, each provider's free-tier decision and
+  the approval hash. It never calls a provider.
+- "Ask the AI for one design" calls `POST /api/v2/ai/discover/run`, the only route that can reach a provider
+  (`backend/offcut/ai_api.py`). It is refused unless `OFFCUT_AI_APP_LIVE=1` and `OFFCUT_AI_APPROVED_SHA256` (the hash the
+  page showed) are set on the engine, the router configuration is valid and free-only, a provider is attested, the request
+  is local, the approval is unused (it is marked used before the call), no other run is in progress and the daily limit
+  allows it. The router, ledger and verifier are unchanged.
+- The run's proposal goes through the existing `evaluate_batch`; the response carries provenance kind `ai` (model, UTC time,
+  request and response hashes, usage). The user saves it as the current check, and Check Proposals, the proposal page
+  (layout and cutting sheet), and Production Plan use it as they use any check.
+- Recorded runs (`submission/ai-runs/*.router.json`) can be re-checked with `POST /api/v2/ai/runs/evaluate`, labelled
+  "recorded, not live". The proposal is re-parsed from the recorded raw reply, whose sha256 must match the record.

@@ -72,3 +72,6 @@ submission/demo/rehearsal/
 submission/demo/design-milestone/
 submission/demo/milestone2/
 submission/demo/milestone*/
+# Private AI router output: the usage ledger and router run records (kept on disk, published only by choice)
+.offcut-private/
+submission/ai-runs/*.router.json

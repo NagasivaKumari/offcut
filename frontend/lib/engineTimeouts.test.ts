@@ -30,8 +30,9 @@ afterEach(() => {
 
 describe("timeouts", () => {
   it("the proxy timeout is the longest browser timeout and is finite", () => {
-    expect(ENGINE_TIMEOUT_MS).toEqual({ default: 30_000, ideas: 90_000, proposals: 120_000 });
-    expect(PROXY_TIMEOUT_MS).toBe(120_000);
+    // aiRun added 2026-12-04: one AI discovery run is at most two provider calls of 90 s each, then the verifier
+    expect(ENGINE_TIMEOUT_MS).toEqual({ default: 30_000, ideas: 90_000, proposals: 120_000, aiRun: 240_000 });
+    expect(PROXY_TIMEOUT_MS).toBe(240_000);
     expect(Number.isFinite(PROXY_TIMEOUT_MS)).toBe(true);
     for (const ms of Object.values(ENGINE_TIMEOUT_MS)) expect(ms).toBeLessThanOrEqual(PROXY_TIMEOUT_MS);
   });

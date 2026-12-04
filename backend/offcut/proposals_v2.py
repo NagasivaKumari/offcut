@@ -590,4 +590,5 @@ def _template(p: ProposalV2, t: float, clearance: float, built: Dict[str, Part],
         build_parts=lambda built_=built, order_=order: [built_[i] for i in order_],
         assembly_steps=tuple(steps), constraints=tuple(constraints), assembly=placements,
         category="Imported proposals", flute_axis=flute, source="imported",
+        part_sources={part.id: tuple(part.sources) for part in p.parts if part.sources},
     )

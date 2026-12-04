@@ -300,6 +300,8 @@ test("refuses a cutting sheet for a partial layout", async () => {
   await page.goto("/workspace");
   await page.getByRole("checkbox", { name: /Cereal box side/ }).check();
   await goToStep("Select a design");
+  // The Workspace no longer chooses a template for the user (product correction 2026-12-04): the template is picked explicitly.
+  await page.getByRole("radio", { name: "Cardboard phone stand" }).check();
   await goToStep("Check compatibility");
   await expect(page.getByTestId("verdict")).toContainText("Partially compatible");
   await goToStep("Fabrication layout");
@@ -344,6 +346,7 @@ test("shows what can be made from the scraps, sized from them, and makes one end
   // Available now: Old desk offcut 400 x 300, Cereal box side 140 x 140, Small tray 90 x 60 (4 mm),
   // Plywood strip 400 x 200 x 6 mm. The shoebox lid is used up.
   await page.goto("/designs");
+  await page.getByText("Show the template library").click();         // the library is opt-in: it is not discovery
   const cards = page.getByTestId("idea-card");
   await expect(cards.first()).toBeVisible({ timeout: 60_000 });
   const kinds = await cards.evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));

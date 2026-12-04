@@ -173,8 +173,14 @@ export default function ProposalReport({ response, inventoryLabel, legacy = null
   return (
     <section aria-labelledby="report-title" data-testid="proposal-report">
       <h2 id="report-title" className="panel__title" tabIndex={-1}>Engineering report</h2>
-      <Notice tone="neutral" title="Imported proposals.">
+      <Notice tone="neutral" title={provenance.kind === "ai" ? "AI proposal, checked by Offcut's engine." : "Imported proposals."}>
         {provenance.statement}
+        {provenance.kind === "ai" && (
+          <span className="mono small" data-testid="ai-provenance">
+            {" "}Request {provenance.request_sha256.slice(0, 12)}…, response {provenance.response_sha256.slice(0, 12)}…, {provenance.usage.tokens_in} tokens in,{" "}
+            {provenance.usage.tokens_visible + provenance.usage.tokens_thinking} out.
+          </span>
+        )}
         {provenance.claimed_origin && <> The importer says: “{provenance.claimed_origin}” (claimed, not verified).</>}
         {" "}Checked against: {inventoryLabel}.
       </Notice>

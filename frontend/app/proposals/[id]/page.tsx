@@ -17,7 +17,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Loading, Notice } from "@/components/ui/States";
 import { placementStatus, type PlanRequest } from "@/lib/api";
 import { area, mm } from "@/lib/format";
-import { useProposalBatch } from "@/lib/hooks";
+import { useProposalBatch, useRemnants } from "@/lib/hooks";
+import ComponentSources from "@/components/proposals/ComponentSources";
 import { compiledForText } from "@/lib/proposals/describe";
 import { useReopenRequest } from "@/lib/proposals/reopen";
 import { useLiveVerification } from "@/lib/proposals/useLiveVerification";
@@ -33,6 +34,7 @@ function safeDecode(v: string): string {
 export default function ProposalDetailPage() {
   const id = safeDecode(useParams<{ id: string }>().id);
   const batch = useProposalBatch();
+  const remnants = useRemnants();
   const data = batch.status === "ready" ? batch.data : null;
   const saved = data ? data.response.results.find((r) => r.design_id === id) : undefined;
   const [chosen, setChosen] = useState<string | null>(null);          // LEGACY_STOCK_AMBIGUOUS choice, memory only
@@ -158,9 +160,13 @@ export default function ProposalDetailPage() {
           </span>
         } />
 
-      <Notice tone="neutral" title="Imported proposal.">
-        {prov.statement}{saved && batchClaim(batch) && <> The importer says: “{batchClaim(batch)}” (claimed, not verified).</>}
-      </Notice>
+      {saved && batchAi(batch) ? (
+        <Notice tone="neutral" title="AI proposal, checked by Offcut's engine.">{batchAi(batch)}</Notice>
+      ) : (
+        <Notice tone="neutral" title="Imported proposal.">
+          {prov.statement}{saved && batchClaim(batch) && <> The importer says: “{batchClaim(batch)}” (claimed, not verified).</>}
+        </Notice>
+      )}
       <p className="muted small" data-testid="live-verification">
         Verified again on the server when this page opened: compiled, placed and checked by the independent validator for the material below.
       </p>
@@ -209,6 +215,12 @@ export default function ProposalDetailPage() {
         </section>
       </div>
 
+      <section className="panel" aria-labelledby="sources-h">
+        <h2 id="sources-h" className="panel__title">Components and the pieces they are cut from</h2>
+        <ComponentSources product={d.name} stageLabel={r.verification.label} verified={r.status === "verified"} placement={placement}
+          materials={verifyRequest.materials} remnants={remnants.status === "ready" ? remnants.data.remnants : []} />
+      </section>
+
       {r.joints && <JointsPanel joints={r.joints} evidence={r.joints_evidence} />}
       {r.object_fit && <ObjectFitPanel fit={r.object_fit} />}
       {reopen.legacyDesignId !== null && saved.findings.length > 0 && (
@@ -252,6 +264,11 @@ export default function ProposalDetailPage() {
       </section>
     </div>
   );
+}
+
+/** The saved batch's AI statement (provider, model, time and hashes of the recorded call), or "" when it is not an AI batch. */
+function batchAi(batch: ReturnType<typeof useProposalBatch>): string {
+  return batch.status === "ready" && batch.data && batch.data.response.provenance.kind === "ai" ? batch.data.response.provenance.statement : "";
 }
 
 function batchClaim(batch: ReturnType<typeof useProposalBatch>): string {

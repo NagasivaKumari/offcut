@@ -75,6 +75,8 @@ export function buildPlanningInventory(
         ...(r.outline_mm ? { outline_mm: r.outline_mm } : {}),
         ...(r.excluded_regions_mm.length ? { damaged_mm: r.excluded_regions_mm } : {}),
         ...(r.flute_dir ? { flute_dir: r.flute_dir } : {}),
+        // its geometry was derived from a saved cut layout, never measured: the engine says so wherever it describes the piece
+        measurement_source: "derived_from_cut_layout",
       },
     });
   }
